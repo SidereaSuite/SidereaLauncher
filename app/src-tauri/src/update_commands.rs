@@ -40,7 +40,6 @@ fn inside_appimage(appimage: Option<&OsStr>, appdir: Option<&Path>, exe: &Path) 
 mod tests {
     use super::{inside_appimage, install_supported};
     use std::ffi::OsStr;
-    use std::fs;
     use std::path::Path;
 
     #[test]
@@ -71,6 +70,7 @@ mod tests {
     #[cfg(unix)]
     #[test]
     fn an_appdir_that_reaches_the_mount_through_a_symlink_is_still_the_appimage() {
+        use std::fs;
         let base = std::env::temp_dir().join(format!("launcher-appdir-{}", std::process::id()));
         let _ = fs::remove_dir_all(&base);
         let mount = base.join("real").join(".mount_Sidereab12");
