@@ -1,0 +1,161 @@
+//! The catalogue of the Siderea suite: the fixed facts about each app. It is `catalog.json` at the root of the repository, compiled
+//! into the app (it carries the public keys the downloads are checked against, so it is never fetched at run time). Everything that
+//! changes with a release (version, notes, download addresses, signatures) comes from the feed of the app itself.
+
+use std::collections::HashSet;
+
+use serde::{Deserialize, Serialize};
+
+use crate::error::{Error, Result};
+
+const EMBEDDED: &str = include_str!("../../../catalog.json");
+
+#[derive(Debug, Clone, Deserialize, Serialize)]
+pub struct Catalog {
+    pub apps: Vec<AppEntry>,
+}
+
+#[derive(Debug, Clone, Deserialize, Serialize, PartialEq, Eq)]
+pub struct Localized {
+    pub en: String,
+    pub de: String,
+}
+
+#[derive(Debug, Clone, Copy, Deserialize, Serialize, PartialEq, Eq)]
+#[serde(rename_all = "lowercase")]
+pub enum AppKind {
+    Desktop,
+    Ios,
+}
+
+#[derive(Debug, Clone, Copy, Deserialize, Serialize, PartialEq, Eq)]
+#[serde(rename_all = "lowercase")]
+pub enum Platform {
+    Macos,
+    Windows,
+    Linux,
+    Iphone,
+}
+
+#[derive(Debug, Clone, Deserialize, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct MacosInfo {
+    /// File name of the bundle, e.g. `Siderea Show.app`.
+    pub app_bundle: String,
+}
+
+#[derive(Debug, Clone, Deserialize, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct WindowsInfo {
+    /// Name of the key under `...\Uninstall` that the NSIS installer writes (the product name).
+    pub product_name: String,
+    pub exe_name: String,
+}
+
+#[derive(Debug, Clone, Deserialize, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct LinuxInfo {
+    /// Name of the program in `/usr/bin` for a `.deb` installation, and of the process of a running AppImage.
+    pub binary_name: String,
+    pub deb_package: String,
+}
+
+#[derive(Debug, Clone, Deserialize, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct AppEntry {
+    pub id: String,
+    pub name: String,
+    pub description: Localized,
+    pub kind: AppKind,
+    pub platforms: Vec<Platform>,
+    /// A hidden app is prepared here but never shown.
+    #[serde(default)]
+    pub hidden: bool,
+    /// Address of the `latest.json` of the app's Tauri updater.
+    pub feed: Option<String>,
+    /// The minisign public key of the app's updater (base64 of the key file), as in its `tauri.conf.json`.
+    pub pubkey: Option<String>,
+    pub bundle_id: String,
+    pub macos: Option<MacosInfo>,
+    pub windows: Option<WindowsInfo>,
+    pub linux: Option<LinuxInfo>,
+    pub homepage: String,
+    pub releases_url: String,
+    pub store_url: Option<String>,
+}
+
+impl Catalog {
+    /// The catalogue of this build.
+    pub fn embedded() -> Self {
+        // The file is part of the source and `embedded_catalogue_is_valid` parses it, so this cannot fail in a shipped build.
+        Self::parse(EMBEDDED).expect("catalog.json is valid")
+    }
+
+    pub fn parse(json: &str) -> Result<Self> {
+        let catalog: Self = serde_json::from_str(json).map_err(|e| Error::Feed(e.to_string()))?;
+        catalog.validate()?;
+        Ok(catalog)
+    }
+
+    fn validate(&self) -> Result<()> {
+        let mut seen = HashSet::new();
+        for app in &self.apps {
+            if !seen.insert(app.id.as_str()) {
+                return Err(Error::Feed(format!("duplicate app id {}", app.id)));
+            }
+            // A shown desktop app needs everything to install it; a hidden one may still be prepared half way.
+            if !app.hidden
+                && app.kind == AppKind::Desktop
+                && (app.feed.is_none() || app.pubkey.is_none())
+            {
+                return Err(Error::Feed(format!("{} needs a feed and a pubkey", app.id)));
+            }
+        }
+        Ok(())
+    }
+
+    /// The apps the window shows, in catalogue order.
+    pub fn visible(&self) -> impl Iterator<Item = &AppEntry> {
+        self.apps.iter().filter(|app| !app.hidden)
+    }
+
+    pub fn find(&self, id: &str) -> Option<&AppEntry> {
+        self.apps.iter().find(|app| app.id == id)
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::{AppKind, Catalog};
+
+    #[test]
+    fn the_embedded_catalogue_is_valid_and_shows_show_and_planets() {
+        let catalog = Catalog::embedded();
+        let visible: Vec<&str> = catalog.visible().map(|app| app.id.as_str()).collect();
+        assert_eq!(visible, ["show", "planets"]);
+    }
+
+    #[test]
+    fn stack_and_search_are_prepared_but_hidden() {
+        let catalog = Catalog::embedded();
+        assert!(catalog.find("stack").is_some_and(|app| app.hidden));
+        let search = catalog.find("search").expect("search is in the catalogue");
+        assert!(search.hidden);
+        assert_eq!(search.kind, AppKind::Ios);
+    }
+
+    #[test]
+    fn a_shown_desktop_app_without_a_feed_is_refused() {
+        let json = r#"{"apps":[{"id":"x","name":"X","description":{"en":"","de":""},"kind":"desktop",
+            "platforms":["macos"],"bundleId":"a.b","homepage":"","releasesUrl":""}]}"#;
+        assert!(Catalog::parse(json).is_err());
+    }
+
+    #[test]
+    fn two_apps_with_the_same_id_are_refused() {
+        let app = r#"{"id":"x","name":"X","description":{"en":"","de":""},"kind":"ios","hidden":true,
+            "platforms":["iphone"],"bundleId":"a.b","homepage":"","releasesUrl":""}"#;
+        let json = format!(r#"{{"apps":[{app},{app}]}}"#);
+        assert!(Catalog::parse(&json).is_err());
+    }
+}

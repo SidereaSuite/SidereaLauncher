@@ -1,0 +1,106 @@
+{
+  "apps": [
+    {
+      "id": "show",
+      "name": "Siderea Show",
+      "hidden": false,
+      "description": {
+        "en": "View FITS and XISF images with histogram and header.",
+        "de": "FITS- und XISF-Bilder ansehen, mit Histogramm und Header."
+      },
+      "kind": "desktop",
+      "platforms": [
+        "macos",
+        "windows",
+        "linux"
+      ],
+      "feed": "https://github.com/SidereaSuite/SidereaShow/releases/latest/download/latest.json",
+      "pubkey": "dW50cnVzdGVkIGNvbW1lbnQ6IG1pbmlzaWduIHB1YmxpYyBrZXk6IDNEOUQ0MDhEMkJFMjkxNEUKUldST2tlSXJqVUNkUGFtTlByMFU3aVlEZW53UHZOTDA5Mm4rTlNNcUc3SzlhOU5mbEc1TEN5cW8K",
+      "bundleId": "de.kuhlmay.siderea.show",
+      "macos": {
+        "appBundle": "Siderea Show.app"
+      },
+      "windows": {
+        "productName": "Siderea Show",
+        "exeName": "show-app.exe"
+      },
+      "linux": {
+        "binaryName": "show-app",
+        "debPackage": "siderea-show"
+      },
+      "homepage": "https://github.com/SidereaSuite/SidereaShow",
+      "releasesUrl": "https://github.com/SidereaSuite/SidereaShow/releases"
+    },
+    {
+      "id": "planets",
+      "name": "Siderea Planets",
+      "hidden": false,
+      "description": {
+        "en": "Align, stack and sharpen planetary and lunar videos.",
+        "de": "Planeten- und Mondvideos ausrichten, stapeln und schärfen."
+      },
+      "kind": "desktop",
+      "platforms": [
+        "macos",
+        "windows",
+        "linux"
+      ],
+      "feed": "https://github.com/SidereaSuite/SidereaPlanets/releases/latest/download/latest.json",
+      "pubkey": "dW50cnVzdGVkIGNvbW1lbnQ6IG1pbmlzaWduIHB1YmxpYyBrZXk6IEE2ODk1NDJGMERDMEUzODQKUldTRTQ4QU5MMVNKcHBrWFZSYTU2b0dmYWJvS0g4aC9Vck5IKzhyQUkwUWxSMkdIR3FFSGxOYTMK",
+      "bundleId": "de.kuhlmay.siderea.planets",
+      "macos": {
+        "appBundle": "Siderea Planets.app"
+      },
+      "windows": {
+        "productName": "Siderea Planets",
+        "exeName": "planets-app.exe"
+      },
+      "linux": {
+        "binaryName": "planets-app",
+        "debPackage": "siderea-planets"
+      },
+      "homepage": "https://github.com/SidereaSuite/SidereaPlanets",
+      "releasesUrl": "https://github.com/SidereaSuite/SidereaPlanets/releases"
+    },
+    {
+      "id": "stack",
+      "name": "Siderea Stack",
+      "hidden": true,
+      "description": {
+        "en": "Stack, stretch and export deep-sky images.",
+        "de": "Deep-Sky-Aufnahmen stapeln, strecken und exportieren."
+      },
+      "kind": "desktop",
+      "platforms": [
+        "macos",
+        "windows"
+      ],
+      "bundleId": "de.kuhlmay.siderea.stack",
+      "macos": {
+        "appBundle": "Siderea Stack.app"
+      },
+      "windows": {
+        "productName": "Siderea Stack",
+        "exeName": "Siderea Stack.exe"
+      },
+      "homepage": "https://github.com/SidereaSuite",
+      "releasesUrl": "https://github.com/SidereaSuite/SidereaStack/releases"
+    },
+    {
+      "id": "search",
+      "name": "Siderea Search",
+      "hidden": true,
+      "description": {
+        "en": "Find objects in the night sky, with red light for the night.",
+        "de": "Objekte am Nachthimmel finden, mit Rotlicht für die Nacht."
+      },
+      "kind": "ios",
+      "platforms": [
+        "iphone"
+      ],
+      "bundleId": "de.kuhlmay.siderea.search",
+      "homepage": "https://github.com/SidereaSuite",
+      "releasesUrl": "https://github.com/SidereaSuite"
+    }
+  ]
+}
