@@ -5,7 +5,7 @@ import { demoStartupInstalls } from "./demo";
 import { scenario } from "./api";
 import { createLauncher } from "./launcher";
 import { errorMessage } from "./logic/errors";
-import { countApps, filterApps, type Filter } from "./logic/filter";
+import { appsForThisSystem, countApps, filterApps, type Filter } from "./logic/filter";
 import { statusParts, summaryLine } from "./logic/summary";
 import { deriveTile, type ActionId } from "./logic/tile";
 import { lang, tr } from "./text";
@@ -23,8 +23,9 @@ const showSettings = ref(false);
 const notesFor = ref<AppInfo | null>(null);
 const confirmUninstall = ref<AppInfo | null>(null);
 
-const counts = computed(() => countApps(launcher.apps.value));
-const shown = computed(() => filterApps(launcher.apps.value, filter.value));
+const here = computed(() => appsForThisSystem(launcher.apps.value));
+const counts = computed(() => countApps(here.value));
+const shown = computed(() => filterApps(here.value, filter.value));
 const summary = computed(() => summaryLine(counts.value, lang));
 const status = computed(() =>
   statusParts(counts.value, launcher.settings.value?.lastChecked ?? null, launcher.checking.value, lang),
@@ -141,10 +142,10 @@ onUnmounted(() => launcher.stop());
 .heading p {
   margin: 0;
 }
-/* As many tiles side by side as fit, none narrower than --tile-min; two tiles stay tiles instead of stretching over the window. */
+/* Three tiles in a row; fewer tiles keep their width instead of stretching over the window. */
 .shelf {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(var(--tile-min), 1fr));
+  grid-template-columns: repeat(var(--shelf-columns), minmax(0, 1fr));
   gap: var(--s-12);
   align-items: stretch;
 }

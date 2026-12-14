@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { AppInfo } from "../types";
-import { countApps, filterApps } from "./filter";
+import { appsForThisSystem, countApps, filterApps } from "./filter";
 
 function app(id: string, installed: boolean, updateAvailable: boolean): AppInfo {
   return {
@@ -21,6 +21,13 @@ function app(id: string, installed: boolean, updateAvailable: boolean): AppInfo 
 }
 
 const apps = [app("a", true, true), app("b", true, false), app("c", false, false)];
+
+describe("appsForThisSystem", () => {
+  it("drops the apps that do not run on this system", () => {
+    const elsewhere = { ...app("phone", false, false), supportedHere: false };
+    expect(appsForThisSystem([...apps, elsewhere]).map((a) => a.id)).toEqual(["a", "b", "c"]);
+  });
+});
 
 describe("filterApps", () => {
   it("keeps all apps for All", () => {

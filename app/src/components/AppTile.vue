@@ -15,7 +15,6 @@ defineEmits<{ action: [id: ActionId] }>();
 const icons = import.meta.glob<string>("../assets/app-icons/*.svg", { eager: true, query: "?url", import: "default" });
 const iconUrl = computed(() => icons[`../assets/app-icons/${props.app.id}.svg`]);
 
-const platforms = computed(() => props.app.platforms.map((platform) => tr(`platform.${platform}`)));
 
 interface StateLine {
   icon: IconName;
@@ -69,7 +68,6 @@ const description = computed(() => props.app.description[lang]);
       <span v-else class="icon fallback"><StarMark /></span>
       <div class="title">
         <h2 :id="`tile-${app.id}`">{{ app.name }}</h2>
-        <span class="mono platforms"><span v-for="name in platforms" :key="name">{{ name }}</span></span>
       </div>
     </div>
 
@@ -168,20 +166,6 @@ const description = computed(() => props.app.description[lang]);
 .title h2 {
   margin: 0;
   font-size: var(--fs-l);
-}
-.platforms {
-  display: flex;
-  flex-wrap: wrap;
-  column-gap: var(--s-6);
-  font-size: var(--fs-s);
-  color: var(--muted);
-}
-/* The names stay whole when the line wraps; the dots between them belong to the name before. */
-.platforms span {
-  white-space: nowrap;
-}
-.platforms span:not(:last-child)::after {
-  content: " ·";
 }
 .desc {
   margin: 0;

@@ -4,7 +4,7 @@
 
 /* Tokens only this app has. They are sizes of its layout, not values of the suite's design; everything else comes from above. */
 :root {
-  --tile-min: 236px; /* narrowest an app tile gets; the shelf puts as many side by side as fit */
+  --shelf-columns: 3; /* app tiles in one row of the shelf */
   --icon-tile: 56px; /* the app icon on a tile */
   --meter-h: 6px; /* height of the progress bar on a tile */
 }

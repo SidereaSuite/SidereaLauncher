@@ -9,7 +9,7 @@ Das freigegebene Bild ist das **Regal**: ein Regal aus Kacheln, eine je App.
 
 ## Fenster
 
-- Etwa 1040 × 640, mindestens 720 × 480. Titelleiste und Menüleiste gehören dem Betriebssystem. Kein Menüleisten- oder Tray-Modus.
+- Etwa 1040 × 640, mindestens 800 × 480. Titelleiste und Menüleiste gehören dem Betriebssystem. Kein Menüleisten- oder Tray-Modus.
 - Erscheinung: Carbon dunkel oder hell nach dem System (`data-theme` auf `<html>`, `app/src/logic/theme.ts`). Kein Rotlicht.
 - Sprache: Deutsch oder Englisch nach der Systemsprache, Englisch sonst (`app/src/logic/i18n.ts`). Namen der Apps bleiben „Siderea Show“ usw.
 
@@ -18,15 +18,14 @@ Das freigegebene Bild ist das **Regal**: ein Regal aus Kacheln, eine je App.
 1. **Werkzeugleiste** (`Toolbar.vue`): der vierzackige Stern der Marke, „Siderea“, der Umschalter **Alle / Installiert / Updates**,
    dann rechts die Schaltfläche **Nach Updates suchen** (während der Suche „Suche läuft …“ und gesperrt) und die Einstellungen als Symbolknopf.
 2. **Seitentitel** „Siderea Suite“ mit **einer** Zeile darunter: wie viele Werkzeuge, wie viele installiert, wie viele mit Update.
-3. **Regal** (`AppTile.vue`): ein Raster aus Kacheln, `repeat(auto-fill, minmax(…, 1fr))`. So viele Kacheln nebeneinander, wie bei der
-   kleinsten Kachelbreite (`--tile-min` in `app/src/styles/tokens.css`) passen; zwei Kacheln bleiben Kacheln statt das Fenster zu füllen,
-   bei vier steht in 1040 Pixeln Breite alles in einer Reihe.
+3. **Regal** (`AppTile.vue`): ein Raster mit **drei Kacheln je Zeile** (`--shelf-columns` in `app/src/styles/tokens.css`); weniger Kacheln
+   behalten ihre Breite, statt das Fenster zu füllen. Im Regal steht nur, was auf diesem System läuft: jedes System hat seinen eigenen
+   Installer, eine App für ein anderes System wird nicht gezeigt.
 4. **Statusleiste** in Mono: Anzahl Apps, installiert, Updates; rechts „Zuletzt geprüft …“ (oder „Noch nicht geprüft“, „Suche läuft …“).
 
 ## Die Kachel
 
-Von oben nach unten: App-Symbol (die echte SVG der App aus `app/src/assets/app-icons/<id>.svg`, sonst der Stern), Name, Plattformen in
-Mono, **ein** Satz Beschreibung (immer zwei Zeilen hoch, damit die Kacheln eines Regals bündig sind), die **Zustandszeile**, die
+Von oben nach unten: App-Symbol (die echte SVG der App aus `app/src/assets/app-icons/<id>.svg`, sonst der Stern), Name, **ein** Satz Beschreibung (immer zwei Zeilen hoch, damit die Kacheln eines Regals bündig sind), die **Zustandszeile**, die
 Zeilen **Installiert** und **Verfügbar** (Werte in Mono: Version und Datum), die Aktionen unten, darunter leise Nebenaktionen.
 
 Der Zustand steht nie nur in Farbe, immer als Symbol **und** Wort:

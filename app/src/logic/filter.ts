@@ -6,6 +6,11 @@ export type Filter = "all" | "installed" | "updates";
 
 export const FILTERS: readonly Filter[] = ["all", "installed", "updates"];
 
+// A system has its own installer, so the shelf only lists what runs on this one.
+export function appsForThisSystem(apps: readonly AppInfo[]): AppInfo[] {
+  return apps.filter((app) => app.supportedHere);
+}
+
 export function filterApps(apps: readonly AppInfo[], filter: Filter): AppInfo[] {
   switch (filter) {
     case "all":
