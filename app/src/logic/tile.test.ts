@@ -17,6 +17,7 @@ function app(overrides: Partial<AppInfo> = {}): AppInfo {
     available: { version: "1.1.0", pubDate: "2026-12-04T12:00:00Z", notes: { en: "- New.", de: "- Neu." }, installable: true },
     checkError: null,
     updateAvailable: false,
+    comingSoon: false,
     ...overrides,
   };
 }
@@ -83,6 +84,40 @@ describe("deriveTile: apps the launcher does not install", () => {
     expect(tile.kind).toBe("systemPackage");
     expect(ids(tile.actions)).toEqual(["open"]);
     expect(ids(tile.extras)).toEqual(["whatsNew"]);
+  });
+});
+
+describe("deriveTile: an app that is coming soon", () => {
+  const soon = (overrides: Partial<AppInfo> = {}): AppInfo =>
+    app({ id: "stack", name: "Siderea Stack", comingSoon: true, available: null, platforms: ["macos", "windows"], ...overrides });
+
+  it("is shown, but offers nothing when it is not installed", () => {
+    const tile = deriveTile(soon(), undefined);
+    expect(tile.kind).toBe("comingSoon");
+    expect(tile.actions).toEqual([]);
+    expect(tile.extras).toEqual([]);
+  });
+
+  it("offers Open and nothing else when it happens to be installed", () => {
+    const tile = deriveTile(soon({ installed: installed("0.9.0") }), undefined);
+    expect(tile.kind).toBe("comingSoon");
+    expect(tile.actions).toEqual([{ id: "open", primary: false }]);
+    expect(tile.extras).toEqual([]);
+  });
+
+  it("never offers an update, whatever the facts say", () => {
+    const tile = deriveTile(soon({ installed: installed("0.9.0"), updateAvailable: true }), undefined);
+    expect(tile.kind).toBe("comingSoon");
+    expect(ids(tile.actions)).toEqual(["open"]);
+  });
+
+  it("is not for a system it is not built for (the check for the system comes first)", () => {
+    expect(deriveTile(soon({ supportedHere: false }), undefined).kind).toBe("notForSystem");
+  });
+
+  it("shows a failed Open as an error, like any other app", () => {
+    const tile = deriveTile(soon({ installed: installed("0.9.0") }), { type: "open", failed: failure });
+    expect(tile).toMatchObject({ kind: "error", retry: "open" });
   });
 });
 

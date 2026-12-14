@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="1024" height="1024">
+  <!-- Siderea Stack app icon, flattened from the layers of Design/AppIcon/AppIcon.icon in the SidereaStack repo (background gradient
+       from its icon.json, then rear, middle and front frame and the star, in the 824-unit design grid at offset 100). Same colours. -->
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#34302C"/><stop offset="1" stop-color="#141312"/></linearGradient>
+    <radialGradient id="glow"><stop offset="0" stop-color="#F0963C" stop-opacity=".55"/><stop offset=".45" stop-color="#F0963C" stop-opacity=".16"/><stop offset="1" stop-color="#F0963C" stop-opacity="0"/></radialGradient>
+  </defs>
+  <rect x="100" y="100" width="824" height="824" rx="185" fill="url(#bg)"/>
+  <rect x="370" y="230" width="400" height="400" rx="44" fill="#2B2724" stroke="#F0963C" stroke-opacity=".3" stroke-width="10"/>
+  <rect x="315" y="300" width="400" height="400" rx="44" fill="#221F1D" stroke="#F0963C" stroke-opacity=".55" stroke-width="10"/>
+  <rect x="260" y="370" width="400" height="400" rx="44" fill="#121110" stroke="#F0963C" stroke-width="12"/>
+  <g fill="#E8E3DC"><circle cx="330" cy="440" r="6" opacity=".6"/><circle cx="600" cy="460" r="5" opacity=".55"/><circle cx="350" cy="700" r="5" opacity=".5"/><circle cx="590" cy="700" r="7" opacity=".7"/></g>
+  <circle cx="460" cy="570" r="120" fill="url(#glow)"/>
+  <path d="M460 500 L472 558 L530 570 L472 582 L460 640 L448 582 L390 570 L448 558 Z" fill="#FFF6EA"/>
+</svg>

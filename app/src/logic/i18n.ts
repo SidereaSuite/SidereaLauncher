@@ -59,8 +59,10 @@ const en = {
   "state.notForSystem": "Not available for {system}",
   "state.systemPackage": "Installed as a package",
   "state.noBuild": "No build for this system",
+  "state.comingSoon": "Coming soon",
 
   "hint.systemPackage": "Updates come through the package manager.",
+  "hint.comingSoon": "{name} is in development and will come to the launcher soon.",
 
   "action.install": "Install",
   "action.update": "Update",
@@ -177,8 +179,10 @@ const de: Record<Key, string> = {
   "state.notForSystem": "Nicht für {system} verfügbar",
   "state.systemPackage": "Als Paket installiert",
   "state.noBuild": "Kein Build für dieses System",
+  "state.comingSoon": "Demnächst",
 
   "hint.systemPackage": "Updates kommen über die Paketverwaltung.",
+  "hint.comingSoon": "{name} ist in Arbeit und kommt bald in den Launcher.",
 
   "action.install": "Installieren",
   "action.update": "Aktualisieren",

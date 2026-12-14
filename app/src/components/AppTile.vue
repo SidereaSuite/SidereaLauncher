@@ -47,12 +47,16 @@ const stateLine = computed<StateLine>(() => {
       return { icon: "package", tone: "muted", text: tr("state.systemPackage") };
     case "noBuild":
       return { icon: "block", tone: "muted", text: tr("state.noBuild") };
+    case "comingSoon":
+      return { icon: "clock", tone: "muted", text: tr("state.comingSoon") };
   }
 });
 
 const percent = computed(() => (props.tile.kind === "working" ? props.tile.percent : null));
 const message = computed(() => (props.tile.kind === "error" ? errorMessage(props.tile.error, props.app.name, lang) : null));
-const showRows = computed(() => props.app.supportedHere);
+// An app that is coming soon has nothing available; its installed row shows only for a copy that is already on the machine.
+const showInstalledRow = computed(() => props.app.supportedHere && (!props.app.comingSoon || props.app.installed !== null));
+const showAvailableRow = computed(() => props.app.supportedHere && !props.app.comingSoon);
 const installedText = computed(() => props.app.installed?.version ?? "–");
 const availableText = computed(() => {
   const available = props.app.available;
@@ -91,13 +95,14 @@ const description = computed(() => props.app.description[lang]);
     </div>
     <p v-if="message" class="note">{{ message }}</p>
     <p v-else-if="tile.kind === 'systemPackage'" class="note muted">{{ tr("hint.systemPackage") }}</p>
+    <p v-else-if="tile.kind === 'comingSoon'" class="note muted">{{ tr("hint.comingSoon", { name: app.name }) }}</p>
 
-    <dl v-if="showRows" class="rows">
+    <dl v-if="showInstalledRow" class="rows">
       <div class="row">
         <dt>{{ tr("row.installed") }}</dt>
         <dd class="mono muted">{{ installedText }}</dd>
       </div>
-      <div class="row">
+      <div v-if="showAvailableRow" class="row">
         <dt>{{ tr("row.available") }}</dt>
         <dd class="mono" :class="tile.kind === 'updateAvailable' ? 'strong' : 'muted'">{{ availableText }}</dd>
       </div>
@@ -166,6 +171,9 @@ const description = computed(() => props.app.description[lang]);
 .title h2 {
   margin: 0;
   font-size: var(--fs-l);
+}
+.tile[data-state="comingSoon"] .title h2 {
+  color: var(--muted);
 }
 .desc {
   margin: 0;

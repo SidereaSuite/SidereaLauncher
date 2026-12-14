@@ -13,7 +13,7 @@ use launcher_core::verify;
 #[ignore = "needs the network"]
 fn the_real_feeds_parse_and_have_a_file_for_every_system() {
     let http = UreqHttp::new();
-    for app in Catalog::embedded().visible() {
+    for app in Catalog::embedded().visible().filter(|app| !app.coming_soon) {
         let feed = Feed::parse(&http.get_text(app.feed.as_deref().unwrap()).unwrap()).unwrap();
         for (os, arch) in [
             (Os::Macos, "aarch64"),

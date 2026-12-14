@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import type { AppInfo } from "../types";
 import { appsForThisSystem, countApps, filterApps } from "./filter";
 
-function app(id: string, installed: boolean, updateAvailable: boolean): AppInfo {
+function app(id: string, installed: boolean, updateAvailable: boolean, comingSoon = false): AppInfo {
   return {
     id,
     name: id,
@@ -17,6 +17,7 @@ function app(id: string, installed: boolean, updateAvailable: boolean): AppInfo 
     available: null,
     checkError: null,
     updateAvailable,
+    comingSoon,
   };
 }
 
@@ -46,6 +47,36 @@ describe("filterApps", () => {
     const copy = [...apps];
     filterApps(apps, "all").reverse();
     expect(apps).toEqual(copy);
+  });
+});
+
+describe("an app that is coming soon", () => {
+  const soon = app("stack", false, false, true);
+  const withSoon = [...apps, soon];
+
+  it("is part of All", () => {
+    expect(filterApps(withSoon, "all").map((a) => a.id)).toEqual(["a", "b", "c", "stack"]);
+  });
+
+  it("is part of Installed only when it is installed", () => {
+    expect(filterApps(withSoon, "installed").map((a) => a.id)).toEqual(["a", "b"]);
+    const installedSoon = app("stack", true, false, true);
+    expect(filterApps([...apps, installedSoon], "installed").map((a) => a.id)).toEqual(["a", "b", "stack"]);
+  });
+
+  it("is never part of Updates", () => {
+    expect(filterApps(withSoon, "updates").map((a) => a.id)).toEqual(["a"]);
+    expect(filterApps([app("stack", true, true, true)], "updates")).toEqual([]);
+  });
+
+  it("is counted as a tool shown, never as an update", () => {
+    expect(countApps(withSoon)).toEqual({ apps: 4, installed: 2, updates: 1 });
+    expect(countApps([app("stack", true, true, true)])).toEqual({ apps: 1, installed: 1, updates: 0 });
+  });
+
+  it("is still dropped on a system it is not built for", () => {
+    const elsewhere = { ...soon, supportedHere: false };
+    expect(appsForThisSystem([...apps, elsewhere]).map((a) => a.id)).toEqual(["a", "b", "c"]);
   });
 });
 

@@ -44,7 +44,23 @@ describe("the demo scenarios", () => {
   it("the all scenario covers every state of a tile", async () => {
     const apps = await createDemoBackend("all").listApps();
     const kinds = new Set(apps.map((app) => deriveTile(app, app.id === "demo-working" ? { type: "install" } : undefined).kind));
-    expect([...kinds].sort()).toEqual(["error", "iphoneOnly", "notInstalled", "updateAvailable", "upToDate", "working"].sort());
+    expect([...kinds].sort()).toEqual(["comingSoon", "error", "iphoneOnly", "notInstalled", "updateAvailable", "upToDate", "working"].sort());
+  });
+
+  it("the all scenario shows Siderea Stack as coming soon, with nothing to install", async () => {
+    const stack = (await createDemoBackend("all").listApps()).find((app) => app.id === "stack");
+    expect(stack?.comingSoon).toBe(true);
+    expect(stack?.name).toBe("Siderea Stack");
+    expect(deriveTile(stack!, undefined).actions).toEqual([]);
+  });
+
+  it("no other scenario shows an app that is coming soon, and only Stack is in the all scenario", async () => {
+    for (const scenario of ["default", "fresh", "update", "update-deb"] as const) {
+      const apps = await createDemoBackend(scenario).listApps();
+      expect(apps.filter((app) => app.comingSoon), scenario).toEqual([]);
+    }
+    const all = await createDemoBackend("all").listApps();
+    expect(all.filter((app) => app.comingSoon).map((app) => app.id)).toEqual(["stack"]);
   });
 
   it("installs by itself only in the all scenario", () => {
@@ -74,6 +90,12 @@ describe("the demo backend", () => {
     expect(seen.at(-1)?.received).toBeGreaterThan(0);
     await backend.cancelInstall("demo-working");
     await expect(running).rejects.toMatchObject({ code: "cancelled" });
+  });
+
+  it("keeps an app that is coming soon without a version after a check", async () => {
+    const apps = await createDemoBackend("all", 0).checkUpdates();
+    const stack = apps.find((app) => app.id === "stack");
+    expect(stack).toMatchObject({ comingSoon: true, available: null, checkError: null, updateAvailable: false });
   });
 
   it("records the time of a check, and the offline tile stays offline", async () => {

@@ -91,7 +91,7 @@ pub(crate) mod tests {
     #[test]
     fn the_catalogue_keys_are_usable_keys() {
         let catalog = crate::catalog::Catalog::embedded();
-        for app in catalog.visible() {
+        for app in catalog.visible().filter(|app| !app.coming_soon) {
             let key = app.pubkey.as_deref().unwrap();
             let (_, foreign) = sign(b"x");
             let err = verify(b"x", key, &foreign).unwrap_err().to_string();

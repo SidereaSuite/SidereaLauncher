@@ -15,8 +15,9 @@ Aktualisieren, Öffnen und Entfernen für macOS, Windows und Linux, das Fenster 
 Launchers über GitHub Releases. Die Release-Pipeline ist einmal gelaufen und hat für alle drei Systeme gebaut; das `latest.json` des
 Launchers ist öffentlich erreichbar (Einzelheiten in `docs/release.md`, „Stand“). Von Hand ausprobiert ist der Launcher nur auf **macOS**;
 Windows und Linux sind nur über Fakes im Test und über CI geprüft, ihre Installer wurden noch auf keinem Rechner gestartet.
-Angezeigt werden vorerst **Siderea Show** und **Siderea Planets**; Stack und Search stehen mit
-`"hidden": true` im Katalog und werden nie gezeichnet. Die **Selbstaktualisierung des Launchers** ist wie bei Siderea Show angeschlossen
+Angezeigt werden **Siderea Show** und **Siderea Planets** sowie, ab
+0.2.0 (in Arbeit, noch nicht veröffentlicht), **Siderea Stack** als Kachel „Demnächst“ (`"comingSoon": true`: ohne Feed und Schlüssel, nie geprüft,
+nicht zu installieren); Search steht mit `"hidden": true` im Katalog und wird nie gezeichnet. Die **Selbstaktualisierung des Launchers** ist wie bei Siderea Show angeschlossen
 (`tauri-plugin-updater`, Schlüssel und Secrets in `docs/release.md`, „Selbstaktualisierung“); sie ist noch nie gegen ein zweites Release
 gelaufen, der erste echte Test ist das Update von 0.1.0 auf die nächste Version.
 

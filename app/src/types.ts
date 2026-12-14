@@ -55,6 +55,8 @@ export interface AppInfo {
   platforms: Platform[];
   /** The app is built for the system the launcher runs on. */
   supportedHere: boolean;
+  /** Shown, but not installable yet: the app has no release feed. Never checked, never offered. */
+  comingSoon: boolean;
   homepage: string;
   releasesUrl: string;
   storeUrl: string | null;

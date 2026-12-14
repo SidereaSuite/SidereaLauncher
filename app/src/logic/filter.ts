@@ -11,6 +11,9 @@ export function appsForThisSystem(apps: readonly AppInfo[]): AppInfo[] {
   return apps.filter((app) => app.supportedHere);
 }
 
+// An app that is coming soon has no release, so it never counts as an update.
+const isUpdate = (app: AppInfo): boolean => app.updateAvailable && !app.comingSoon;
+
 export function filterApps(apps: readonly AppInfo[], filter: Filter): AppInfo[] {
   switch (filter) {
     case "all":
@@ -18,7 +21,7 @@ export function filterApps(apps: readonly AppInfo[], filter: Filter): AppInfo[] 
     case "installed":
       return apps.filter((app) => app.installed !== null);
     case "updates":
-      return apps.filter((app) => app.updateAvailable);
+      return apps.filter((app) => isUpdate(app));
   }
 }
 
@@ -32,6 +35,6 @@ export function countApps(apps: readonly AppInfo[]): Counts {
   return {
     apps: apps.length,
     installed: apps.filter((app) => app.installed !== null).length,
-    updates: apps.filter((app) => app.updateAvailable).length,
+    updates: apps.filter(isUpdate).length,
   };
 }

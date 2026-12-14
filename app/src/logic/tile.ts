@@ -26,7 +26,7 @@ interface Base {
 
 export type Tile = Base &
   (
-    | { kind: "notInstalled" | "upToDate" | "updateAvailable" | "installed" | "noBuild" | "iphoneOnly" | "notForSystem" | "systemPackage" }
+    | { kind: "notInstalled" | "upToDate" | "updateAvailable" | "installed" | "noBuild" | "iphoneOnly" | "notForSystem" | "systemPackage" | "comingSoon" }
     | { kind: "working"; phase: Phase; percent: number | null; updating: boolean }
     | { kind: "removing" }
     | { kind: "error"; error: ErrorInfo; source: "check" | "action"; retry: "install" | "uninstall" | "open" | "check" }
@@ -62,6 +62,9 @@ export function deriveTile(app: AppInfo, operation: Operation | undefined): Tile
   }
 
   if (!app.supportedHere) return { kind: app.kind === "ios" ? "iphoneOnly" : "notForSystem", ...empty };
+
+  // Shown, but not for installing: no feed, no update, no notes. If it happens to be on the machine, it can be opened.
+  if (app.comingSoon) return { kind: "comingSoon", actions: app.installed ? [action("open")] : [], extras: [] };
 
   const notes = app.available === null ? [] : [action("whatsNew")];
   const installed = app.installed;

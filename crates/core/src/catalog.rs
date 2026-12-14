@@ -71,6 +71,9 @@ pub struct AppEntry {
     /// A hidden app is prepared here but never shown.
     #[serde(default)]
     pub hidden: bool,
+    /// A coming soon app is shown, but cannot be installed yet: it has no release feed, so it is never checked and never offered.
+    #[serde(default)]
+    pub coming_soon: bool,
     /// Address of the `latest.json` of the app's Tauri updater.
     pub feed: Option<String>,
     /// The minisign public key of the app's updater (base64 of the key file), as in its `tauri.conf.json`.
@@ -103,8 +106,9 @@ impl Catalog {
             if !seen.insert(app.id.as_str()) {
                 return Err(Error::Feed(format!("duplicate app id {}", app.id)));
             }
-            // A shown desktop app needs everything to install it; a hidden one may still be prepared half way.
+            // A shown desktop app needs everything to install it; a hidden or coming soon one may still be prepared half way.
             if !app.hidden
+                && !app.coming_soon
                 && app.kind == AppKind::Desktop
                 && (app.feed.is_none() || app.pubkey.is_none())
             {
@@ -129,19 +133,50 @@ mod tests {
     use super::{AppKind, Catalog};
 
     #[test]
-    fn the_embedded_catalogue_is_valid_and_shows_show_and_planets() {
+    fn the_embedded_catalogue_is_valid_and_shows_show_planets_and_stack() {
         let catalog = Catalog::embedded();
         let visible: Vec<&str> = catalog.visible().map(|app| app.id.as_str()).collect();
-        assert_eq!(visible, ["show", "planets"]);
+        assert_eq!(visible, ["show", "planets", "stack"]);
     }
 
     #[test]
-    fn stack_and_search_are_prepared_but_hidden() {
+    fn stack_is_shown_as_coming_soon_and_search_is_prepared_but_hidden() {
         let catalog = Catalog::embedded();
-        assert!(catalog.find("stack").is_some_and(|app| app.hidden));
+        let stack = catalog.find("stack").expect("stack is in the catalogue");
+        assert!(!stack.hidden && stack.coming_soon);
+        assert!(stack.feed.is_none() && stack.pubkey.is_none());
         let search = catalog.find("search").expect("search is in the catalogue");
-        assert!(search.hidden);
+        assert!(search.hidden && !search.coming_soon);
         assert_eq!(search.kind, AppKind::Ios);
+    }
+
+    #[test]
+    fn only_stack_is_coming_soon() {
+        let catalog = Catalog::embedded();
+        let soon: Vec<&str> = catalog
+            .apps
+            .iter()
+            .filter(|app| app.coming_soon)
+            .map(|app| app.id.as_str())
+            .collect();
+        assert_eq!(soon, ["stack"]);
+    }
+
+    #[test]
+    fn a_coming_soon_desktop_app_needs_no_feed_and_no_key() {
+        let json = r#"{"apps":[{"id":"x","name":"X","description":{"en":"","de":""},"kind":"desktop",
+            "comingSoon":true,"platforms":["macos"],"bundleId":"a.b","homepage":"","releasesUrl":""}]}"#;
+        let catalog = Catalog::parse(json).expect("a coming soon app without a feed is valid");
+        assert!(catalog.visible().all(|app| app.coming_soon));
+        assert_eq!(catalog.visible().count(), 1);
+    }
+
+    #[test]
+    fn coming_soon_is_off_unless_the_catalogue_says_so() {
+        let json = r#"{"apps":[{"id":"x","name":"X","description":{"en":"","de":""},"kind":"desktop",
+            "platforms":["macos"],"bundleId":"a.b","feed":"https://f","pubkey":"k","homepage":"","releasesUrl":""}]}"#;
+        let catalog = Catalog::parse(json).unwrap();
+        assert!(!catalog.apps[0].coming_soon);
     }
 
     #[test]

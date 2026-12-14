@@ -40,10 +40,16 @@ Der Zustand steht nie nur in Farbe, immer als Symbol **und** Wort:
 | Wird entfernt | „Wird entfernt“ | — |
 | Fehler | Warnsymbol, `danger`: „Fehlgeschlagen“ bzw. „Prüfung fehlgeschlagen“, darunter ein Satz, was los ist | Erneut versuchen (wiederholt genau das Fehlgeschlagene); Öffnen, wenn installiert |
 | Als Paket installiert (Linux, `.deb`) | Paket, gedämpft; Hinweis „Updates kommen über die Paketverwaltung“ | Öffnen |
+| Demnächst (`comingSoon`) | Uhr, gedämpft; Hinweis „<App> ist in Arbeit und kommt bald in den Launcher.“ | Öffnen, nur wenn installiert |
 | Kein Build für dieses System | Sperre, gedämpft | — |
 | Nur für iPhone / nicht für dieses System | Telefon bzw. Sperre | — |
 
 Nur **eine** primäre Schaltfläche je Kachel (das Update). Installieren ist eine normale Schaltfläche.
+
+Eine App, die **demnächst** kommt, wird gezeigt, ist aber nicht zu installieren (sie hat noch keinen Feed): ihr Name ist gedämpft, es gibt
+weder Installieren noch „Was ist neu“, und die Zeilen **Installiert** und **Verfügbar** fehlen; ist sie dennoch auf dem Rechner, steht nur die
+Zeile **Installiert** da und **Öffnen** ist möglich. Sie zählt in „Alle“ und in der Zahl der Werkzeuge, in „Installiert“ nur, wenn sie
+installiert ist, und nie als Update. Wie jede App erscheint sie nur auf Systemen, für die sie gebaut ist (Stack: macOS und Windows).
 
 ## Verhalten
 

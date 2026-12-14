@@ -129,4 +129,5 @@ Beide bauen **ohne** Updater-Dateien (kein `--config src-tauri/tauri.release.con
   Hand, mit `SIDEREA_LAUNCHER_SANDBOX` wo es geht. Das stille Verhalten des NSIS-Installers (`/S`, `_?=`-Deinstallation) ist nicht erprobt.
 - **Windows-Signatur** fehlt (SmartScreen).
 - **Lizenzhinweis der Abhängigkeiten** (`cargo about`, `about.toml` liegt bereit) wird noch nicht erzeugt oder angezeigt.
-- Der Katalog nennt für Siderea Stack einen geratenen Windows-Exe-Namen (`Siderea Stack.exe`); Stack ist versteckt, bis es soweit ist.
+- Der Katalog nennt für Siderea Stack einen geratenen Windows-Exe-Namen (`Siderea Stack.exe`); Stack wird bis dahin nur als „Demnächst“ gezeigt (`"comingSoon": true`, ohne Feed und Schlüssel); mit dem ersten Stack-Release bekommt der Eintrag
+Feed und Schlüssel, und `comingSoon` fällt weg.

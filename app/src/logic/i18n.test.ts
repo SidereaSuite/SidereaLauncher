@@ -73,3 +73,12 @@ describe("the texts of the launcher update", () => {
     expect([t("de", "update.install"), t("de", "update.later"), t("de", "update.skip")]).toEqual(["Installieren und neu starten", "Später", "Version überspringen"]);
   });
 });
+
+describe("the texts of an app that is coming soon", () => {
+  it("name the state in a word and say, with the app name, that it is on its way", () => {
+    expect(t("en", "state.comingSoon")).toBe("Coming soon");
+    expect(t("de", "state.comingSoon")).toBe("Demnächst");
+    expect(t("en", "hint.comingSoon", { name: "Siderea Stack" })).toBe("Siderea Stack is in development and will come to the launcher soon.");
+    expect(t("de", "hint.comingSoon", { name: "Siderea Stack" })).toBe("Siderea Stack ist in Arbeit und kommt bald in den Launcher.");
+  });
+});

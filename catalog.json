@@ -65,7 +65,8 @@
     {
       "id": "stack",
       "name": "Siderea Stack",
-      "hidden": true,
+      "hidden": false,
+      "comingSoon": true,
       "description": {
         "en": "Stack, stretch and export deep-sky images.",
         "de": "Deep-Sky-Aufnahmen stapeln, strecken und exportieren."

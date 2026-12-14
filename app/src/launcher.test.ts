@@ -17,6 +17,7 @@ function app(id: string, overrides: Partial<AppInfo> = {}): AppInfo {
     available: null,
     checkError: null,
     updateAvailable: false,
+    comingSoon: false,
     ...overrides,
   };
 }

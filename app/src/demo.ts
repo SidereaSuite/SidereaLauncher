@@ -1,8 +1,8 @@
 // The demo backend: what `api.ts` uses when the page runs outside Tauri (a plain browser on the Vite port). It serves fixture apps in
 // every state the tiles have, and simulates installing, so the interface can be looked at and screenshotted without the shell.
 // Pick a scenario with `?scenario=` in the address: `default` (Show with an update, Planets current), `fresh` (nothing installed, the
-// launcher current), `all` (every tile state), `update` (the dialog of a new launcher opens by itself) or `update-deb` (the same for an
-// installation that cannot update itself). Documented in docs/ipc.md.
+// launcher current), `all` (every tile state, among them Siderea Stack as coming soon), `update` (the dialog of a new launcher opens by
+// itself) or `update-deb` (the same for an installation that cannot update itself). Documented in docs/ipc.md.
 
 import type { AppInfo, Backend, Progress, Settings } from "./types";
 
@@ -41,6 +41,7 @@ function app(id: string, name: string, en: string, de: string, overrides: Partia
     available: { version: "1.1.0", pubDate: "2026-12-04T12:15:17Z", notes: NOTES, installable: true },
     checkError: null,
     updateAvailable: false,
+    comingSoon: false,
     ...overrides,
   };
 }
@@ -70,9 +71,13 @@ function fixtures(scenario: Scenario): AppInfo[] {
   return [
     { ...show, installed: installed("1.0.0"), updateAvailable: true },
     { ...planets, installed: installed("1.6.0") },
-    app("demo-new", "Siderea Stack", "Stack, stretch and export deep-sky images.", "Deep-Sky-Aufnahmen stapeln, strecken und exportieren.", {
+    // Shown in the catalogue of the launcher but not released yet: no feed, so nothing is available.
+    app("stack", "Siderea Stack", "Stack, stretch and export deep-sky images.", "Deep-Sky-Aufnahmen stapeln, strecken und exportieren.", {
       platforms: ["macos", "windows"],
+      available: null,
+      comingSoon: true,
     }),
+    app("demo-new", "Siderea Guide", "A tile that is not installed.", "Eine Kachel, die nicht installiert ist."),
     app("demo-working", "Siderea Atlas", "A tile while it installs.", "Eine Kachel während der Installation.", {
       installed: installed("0.9.0"),
       updateAvailable: true,
