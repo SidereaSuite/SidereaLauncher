@@ -102,5 +102,7 @@ scripts/        make-icons.sh, changelog-section.sh
 ## Repo, Tickets und Commits
 
 - GitHub: `github.com/SidereaSuite/SidereaLauncher`, **öffentlich**. Pushen und Taggen nur nach Philipps OK.
-- Kein Jira-Projekt verknüpft; Commits ohne Ticket-Key: `[TYPE] Message in English` mit `[FEATURE]`, `[TASK]`, `[BUGFIX]`.
+- Tickets im OpenBoard-Projekt **SLAUN** (lokal auf Philipps Mac, kein Jira). Umgesetzte Tickets gehen in die Spalte „Test“,
+  nach „Done“ nur über `/test-tickets` mit Philipps Freigabe (Claude-Kit, `.claude/kit/config.yaml`).
+- Commits: `[TYPE] SLAUN-<n> - Message in English` mit `[FEATURE]`, `[TASK]`, `[BUGFIX]`; ohne Ticket `[TYPE] Message in English`.
 - Commits, Tags und Pull Requests tragen keine Claude-Zeile (kein `Co-Authored-By`, kein „Generated with Claude Code“).
