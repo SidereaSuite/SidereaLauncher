@@ -2,6 +2,16 @@
 
 ## Unreleased
 
+## 0.2.0 — 2026-12-14
+
+### English
+
+- **Siderea Stack is shown as “Coming soon.”** The tile appears next to Siderea Show and Siderea Planets (on macOS and Windows) but cannot be installed yet; it counts as a tool in the summary and never as an update.
+
+### Deutsch
+
+- **Siderea Stack wird als „Demnächst“ gezeigt.** Die Kachel erscheint neben Siderea Show und Siderea Planets (unter macOS und Windows), ist aber noch nicht zu installieren; in der Zusammenfassung zählt sie als Werkzeug und nie als Update.
+
 ## 0.1.0 — 2026-12-14
 
 ### English
