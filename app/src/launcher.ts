@@ -111,7 +111,6 @@ export function createLauncher(backend: Backend): Launcher {
       await backend.cancelInstall(id);
     },
     async retry(id, what) {
-      delete operations[id];
       if (what === "check") await check();
       else if (what === "open") await open(id);
       else if (what === "install") await install(id);

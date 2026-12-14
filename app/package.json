@@ -10,7 +10,7 @@
     "preview": "vite preview",
     "tauri": "tauri",
     "test": "vitest run",
-    "check:literals": "node ../../SidereaDesign/skills/carbon-angleichen/scripts/literals.ts --check src",
+    "check:literals": "node ../../SidereaDesign/skills/carbon-angleichen/scripts/literals.ts --design ../../SidereaDesign --check src",
     "sync:design": "node scripts/sync-design.mjs"
   },
   "dependencies": {
