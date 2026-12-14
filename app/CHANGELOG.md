@@ -1,0 +1,19 @@
+# Changelog — Siderea Launcher
+
+## Unreleased
+
+### English
+
+- First version of the launcher: it shows the apps of the Siderea suite (Siderea Show and Siderea Planets), which of them are installed and in which version, and which have an update. Filter by All, Installed and Updates, and check for updates by hand or at start.
+- **Install, update, open and uninstall** an app. Downloads are checked against the signature of the app before anything is installed, and a file that does not verify is never installed. Progress is shown on the tile and a download can be cancelled. An app that is running is not updated or removed; the launcher asks you to quit it first.
+- **What’s new** shows the release notes of the available version in the language of the window.
+- On macOS the app goes to `/Applications` (an app found in `~/Applications` is updated there) and an uninstall moves it to the Trash. On Windows the installer of the app runs silently and an uninstall runs its uninstaller. On Linux the AppImage is placed in the launcher’s own folder with a menu entry; an app installed as a `.deb` is shown, and its updates come through the package manager.
+- German and English, following the system language; dark and light, following the system appearance. The window uses Carbon, the shared design of the Siderea apps.
+
+### Deutsch
+
+- Erste Version des Launchers: Er zeigt die Apps der Siderea-Suite (Siderea Show und Siderea Planets), welche davon installiert sind und in welcher Version, und für welche ein Update vorliegt. Filter Alle, Installiert und Updates; die Suche nach Updates läuft von Hand oder beim Start.
+- **Installieren, Aktualisieren, Öffnen und Deinstallieren** einer App. Downloads werden gegen die Signatur der App geprüft, bevor etwas installiert wird; eine Datei, die nicht stimmt, wird nie installiert. Der Fortschritt steht auf der Kachel, ein Download lässt sich abbrechen. Eine laufende App wird weder aktualisiert noch entfernt; der Launcher bittet darum, sie zu beenden.
+- **Was ist neu** zeigt die Versionshinweise der verfügbaren Version in der Sprache des Fensters.
+- Unter macOS kommt die App nach `/Applications` (eine App in `~/Applications` wird dort aktualisiert), und Deinstallieren legt sie in den Papierkorb. Unter Windows läuft das Installationsprogramm der App unauffällig, und Deinstallieren startet ihr Deinstallationsprogramm. Unter Linux liegt das AppImage im eigenen Ordner des Launchers mit einem Menüeintrag; eine App als `.deb` wird angezeigt, ihre Updates kommen über die Paketverwaltung.
+- Deutsch und Englisch nach der Systemsprache, dunkel und hell nach dem System. Das Fenster nutzt Carbon, das gemeinsame Design der Siderea-Apps.

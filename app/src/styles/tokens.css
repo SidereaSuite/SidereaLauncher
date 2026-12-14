@@ -1,0 +1,10 @@
+/* The design tokens of the suite: docs/design/tokens.css is a copy of SidereaDesign's dist/carbon.css, written by
+   `pnpm sync:design` and never edited by hand (docs/design.md). Vite inlines this import, in dev and in the build. */
+@import "../../../docs/design/tokens.css";
+
+/* Tokens only this app has. They are sizes of its layout, not values of the suite's design; everything else comes from above. */
+:root {
+  --tile-min: 236px; /* narrowest an app tile gets; the shelf puts as many side by side as fit */
+  --icon-tile: 56px; /* the app icon on a tile */
+  --meter-h: 6px; /* height of the progress bar on a tile */
+}

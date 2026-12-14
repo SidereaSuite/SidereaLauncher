@@ -1,0 +1,163 @@
+// The demo backend: what `api.ts` uses when the page runs outside Tauri (a plain browser on the Vite port). It serves fixture apps in
+// every state the tiles have, and simulates installing, so the interface can be looked at and screenshotted without the shell.
+// Pick a scenario with `?scenario=` in the address: `default` (Show with an update, Planets current), `fresh` (nothing installed) or
+// `all` (every tile state). Documented in docs/ipc.md.
+
+import type { AppInfo, Backend, Progress, Settings } from "./types";
+
+export type Scenario = "default" | "fresh" | "all";
+
+export function scenarioFromSearch(search: string): Scenario {
+  const value = new URLSearchParams(search).get("scenario");
+  return value === "fresh" || value === "all" ? value : "default";
+}
+
+const NOTES = {
+  en: "- The window has a new look.\n- **Fixed:** the file name no longer has a gap in the middle.\n- See the [release page](https://github.com/SidereaSuite/SidereaShow/releases).",
+  de: "- Das Fenster hat ein neues Aussehen.\n- **Behoben:** der Dateiname hat keine Lücke mehr in der Mitte.\n- Siehe die [Release-Seite](https://github.com/SidereaSuite/SidereaShow/releases).",
+};
+
+function app(id: string, name: string, en: string, de: string, overrides: Partial<AppInfo> = {}): AppInfo {
+  return {
+    id,
+    name,
+    description: { en, de },
+    kind: "desktop",
+    platforms: ["macos", "windows", "linux"],
+    supportedHere: true,
+    homepage: `https://github.com/SidereaSuite/${name.replace(" ", "")}`,
+    releasesUrl: `https://github.com/SidereaSuite/${name.replace(" ", "")}/releases`,
+    storeUrl: null,
+    installed: null,
+    available: { version: "1.1.0", pubDate: "2026-12-04T12:15:17Z", notes: NOTES, installable: true },
+    checkError: null,
+    updateAvailable: false,
+    ...overrides,
+  };
+}
+
+const installed = (version: string): AppInfo["installed"] => ({
+  version,
+  location: `/Applications/Demo.app`,
+  managedBySystem: false,
+});
+
+function fixtures(scenario: Scenario): AppInfo[] {
+  const show = app("show", "Siderea Show", "View FITS and XISF images with histogram and header.", "FITS- und XISF-Bilder ansehen, mit Histogramm und Header.");
+  const planets = app(
+    "planets",
+    "Siderea Planets",
+    "Align, stack and sharpen planetary and lunar videos.",
+    "Planeten- und Mondvideos ausrichten, stapeln und schärfen.",
+    { available: { version: "1.6.0", pubDate: "2026-12-04T12:15:17Z", notes: NOTES, installable: true } },
+  );
+  if (scenario === "fresh") return [show, planets];
+  if (scenario === "default") {
+    return [
+      { ...show, installed: installed("1.0.0"), updateAvailable: true },
+      { ...planets, installed: installed("1.6.0") },
+    ];
+  }
+  return [
+    { ...show, installed: installed("1.0.0"), updateAvailable: true },
+    { ...planets, installed: installed("1.6.0") },
+    app("demo-new", "Siderea Stack", "Stack, stretch and export deep-sky images.", "Deep-Sky-Aufnahmen stapeln, strecken und exportieren.", {
+      platforms: ["macos", "windows"],
+    }),
+    app("demo-working", "Siderea Atlas", "A tile while it installs.", "Eine Kachel während der Installation.", {
+      installed: installed("0.9.0"),
+      updateAvailable: true,
+    }),
+    app("demo-error", "Siderea Offline", "A tile whose check failed.", "Eine Kachel, deren Prüfung fehlschlug.", {
+      available: null,
+      checkError: { code: "network", detail: "demo" },
+    }),
+    app("demo-phone", "Siderea Search", "Find objects in the night sky.", "Objekte am Nachthimmel finden.", {
+      kind: "ios",
+      platforms: ["iphone"],
+      supportedHere: false,
+      available: null,
+    }),
+  ];
+}
+
+/** Ids the demo installs by itself when the page opens, so a tile is caught while it works. */
+export function demoStartupInstalls(scenario: Scenario): string[] {
+  return scenario === "all" ? ["demo-working"] : [];
+}
+
+const wait = (ms: number): Promise<void> => new Promise((resolve) => setTimeout(resolve, ms));
+
+export function createDemoBackend(scenario: Scenario, speed = 1): Backend {
+  let apps = fixtures(scenario);
+  let settings: Settings = { os: "macos", installFolder: "/Applications", autoCheck: true, lastChecked: null };
+  const listeners = new Set<(progress: Progress) => void>();
+  const cancelled = new Set<string>();
+  const emit = (progress: Progress): void => listeners.forEach((listener) => listener(progress));
+  const replace = (next: AppInfo): AppInfo => {
+    apps = apps.map((candidate) => (candidate.id === next.id ? next : candidate));
+    return next;
+  };
+  const find = (id: string): AppInfo => {
+    const found = apps.find((candidate) => candidate.id === id);
+    if (!found) throw { code: "unknownApp", detail: id };
+    return found;
+  };
+
+  return {
+    listApps: async () => apps,
+    checkUpdates: async () => {
+      await wait(700 * speed);
+      settings = { ...settings, lastChecked: Math.floor(Date.now() / 1000) };
+      // The tile of the `all` scenario that shows a failed check stays offline however often it is checked.
+      apps = apps.map((candidate) =>
+        candidate.checkError && candidate.id !== "demo-error" ? { ...candidate, checkError: null, available: candidate.available ?? { version: "1.0.0", pubDate: null, notes: NOTES, installable: true } } : candidate,
+      );
+      return apps;
+    },
+    installApp: async (id) => {
+      const target = find(id);
+      cancelled.delete(id);
+      const total = 24_000_000;
+      for (let step = 0; step <= 10; step++) {
+        if (cancelled.has(id)) throw { code: "cancelled", detail: "" };
+        emit({ id, phase: "downloading", received: (total / 10) * step, total });
+        // A tile of the `all` scenario stops at 40 % until it is cancelled, so it can be looked at.
+        if (id === "demo-working" && step === 4) {
+          while (!cancelled.has(id)) await wait(100);
+          throw { code: "cancelled", detail: "" };
+        }
+        await wait(250 * speed);
+      }
+      emit({ id, phase: "verifying", received: 0, total: null });
+      await wait(400 * speed);
+      emit({ id, phase: "installing", received: 0, total: null });
+      await wait(600 * speed);
+      return replace({
+        ...target,
+        installed: installed(target.available?.version ?? "1.0.0"),
+        updateAvailable: false,
+      });
+    },
+    cancelInstall: async (id) => {
+      cancelled.add(id);
+    },
+    openApp: async () => {},
+    uninstallApp: async (id) => {
+      await wait(500 * speed);
+      return replace({ ...find(id), installed: null, updateAvailable: false });
+    },
+    getSettings: async () => settings,
+    setAutoCheck: async (autoCheck) => {
+      settings = { ...settings, autoCheck };
+      return settings;
+    },
+    onProgress: async (handler) => {
+      listeners.add(handler);
+      return () => listeners.delete(handler);
+    },
+    openUrl: async (url) => {
+      window.open(url, "_blank", "noopener");
+    },
+  };
+}

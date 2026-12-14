@@ -1,0 +1,30 @@
+{
+  "name": "siderea-launcher",
+  "private": true,
+  "license": "GPL-3.0-or-later",
+  "version": "0.1.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "vue-tsc --noEmit && vite build",
+    "preview": "vite preview",
+    "tauri": "tauri",
+    "test": "vitest run",
+    "check:literals": "node ../../SidereaDesign/skills/carbon-angleichen/scripts/literals.ts --check src",
+    "sync:design": "node scripts/sync-design.mjs"
+  },
+  "dependencies": {
+    "@tauri-apps/api": "~2.13.0",
+    "@tauri-apps/plugin-opener": "^2.7.3",
+    "vue": "^3.5.13"
+  },
+  "devDependencies": {
+    "@tauri-apps/cli": "~2.13.0",
+    "@types/node": "^24.19.4",
+    "@vitejs/plugin-vue": "^6.0.7",
+    "typescript": "~6.0.3",
+    "vite": "^8.0.16",
+    "vitest": "5.1.0",
+    "vue-tsc": "^3.3.5"
+  }
+}
