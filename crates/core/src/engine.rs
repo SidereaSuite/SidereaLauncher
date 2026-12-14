@@ -846,10 +846,11 @@ mod tests {
             "1.0.0",
         );
         install_collecting(&w, "show").0.unwrap();
+        // Compared as paths: the engine joins with the separator of the system, a literal "/" in the expectation would not match on Windows.
+        let location = w.engine.app("show").unwrap().installed.unwrap().location;
         assert_eq!(
-            w.engine.app("show").unwrap().installed.unwrap().location,
-            w.path("UserApplications/Siderea Show.app")
-                .to_string_lossy()
+            PathBuf::from(location),
+            w.path("UserApplications").join("Siderea Show.app")
         );
         assert!(!w.path("Applications/Siderea Show.app").exists());
     }

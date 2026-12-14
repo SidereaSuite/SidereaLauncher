@@ -182,7 +182,10 @@ pub(crate) mod tests {
         }
         let entry = fs::read_to_string(apps.path().join("siderea-show.desktop")).unwrap();
         assert!(entry.contains("Name=Siderea Show"));
-        assert!(entry.contains(&format!("Exec=\"{}\"", path.display())));
+        // The Desktop Entry specification wants a backslash in the path escaped, so the expectation escapes it too. On Linux and macOS
+        // a temporary path has none; on Windows (where this module is never used, only compiled) every separator is one.
+        let exec = path.display().to_string().replace('\\', "\\\\");
+        assert!(entry.contains(&format!("Exec=\"{exec}\"")), "{entry}");
     }
 
     #[test]
