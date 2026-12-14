@@ -10,13 +10,15 @@ Bundle-ID `de.kuhlmay.siderea.launcher`.
 
 ## Status
 
-**Version 0.1.0 ist gebaut, vor dem ersten Release** (Stand 2026-12-14): Katalog, Feed-Auswertung, Signaturprüfung, Installieren,
+**Version 0.1.0 ist veröffentlicht** (GitHub Release `v0.1.0`, 2026-12-14): Katalog, Feed-Auswertung, Signaturprüfung, Installieren,
 Aktualisieren, Öffnen und Entfernen für macOS, Windows und Linux, das Fenster „Regal“ mit Demo-Backend, die Selbstaktualisierung des
-Launchers über GitHub Releases. Nur auf **macOS**
-gebaut und getestet; Windows und Linux sind nur über Fakes im Test und über CI geprüft. Die Release-Pipeline ist vorbereitet,
-aber noch nicht gelaufen. Angezeigt werden vorerst **Siderea Show** und **Siderea Planets**; Stack und Search stehen mit
+Launchers über GitHub Releases. Die Release-Pipeline ist einmal gelaufen und hat für alle drei Systeme gebaut; das `latest.json` des
+Launchers ist öffentlich erreichbar (Einzelheiten in `docs/release.md`, „Stand“). Von Hand ausprobiert ist der Launcher nur auf **macOS**;
+Windows und Linux sind nur über Fakes im Test und über CI geprüft, ihre Installer wurden noch auf keinem Rechner gestartet.
+Angezeigt werden vorerst **Siderea Show** und **Siderea Planets**; Stack und Search stehen mit
 `"hidden": true` im Katalog und werden nie gezeichnet. Die **Selbstaktualisierung des Launchers** ist wie bei Siderea Show angeschlossen
-(`tauri-plugin-updater`, Schlüssel und Secrets in `docs/release.md`, „Selbstaktualisierung“); sie ist noch nie gegen ein echtes Release gelaufen.
+(`tauri-plugin-updater`, Schlüssel und Secrets in `docs/release.md`, „Selbstaktualisierung“); sie ist noch nie gegen ein zweites Release
+gelaufen, der erste echte Test ist das Update von 0.1.0 auf die nächste Version.
 
 Verbindlich sind:
 
