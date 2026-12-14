@@ -1,21 +1,30 @@
 // The demo backend: what `api.ts` uses when the page runs outside Tauri (a plain browser on the Vite port). It serves fixture apps in
 // every state the tiles have, and simulates installing, so the interface can be looked at and screenshotted without the shell.
-// Pick a scenario with `?scenario=` in the address: `default` (Show with an update, Planets current), `fresh` (nothing installed) or
-// `all` (every tile state). Documented in docs/ipc.md.
+// Pick a scenario with `?scenario=` in the address: `default` (Show with an update, Planets current), `fresh` (nothing installed, the
+// launcher current), `all` (every tile state), `update` (the dialog of a new launcher opens by itself) or `update-deb` (the same for an
+// installation that cannot update itself). Documented in docs/ipc.md.
 
 import type { AppInfo, Backend, Progress, Settings } from "./types";
 
-export type Scenario = "default" | "fresh" | "all";
+export type Scenario = "default" | "fresh" | "all" | "update" | "update-deb";
 
 export function scenarioFromSearch(search: string): Scenario {
   const value = new URLSearchParams(search).get("scenario");
-  return value === "fresh" || value === "all" ? value : "default";
+  return value === "fresh" || value === "all" || value === "update" || value === "update-deb" ? value : "default";
 }
 
 const NOTES = {
   en: "- The window has a new look.\n- **Fixed:** the file name no longer has a gap in the middle.\n- See the [release page](https://github.com/SidereaSuite/SidereaShow/releases).",
   de: "- Das Fenster hat ein neues Aussehen.\n- **Behoben:** der Dateiname hat keine Lücke mehr in der Mitte.\n- Siehe die [Release-Seite](https://github.com/SidereaSuite/SidereaShow/releases).",
 };
+
+const LAUNCHER_VERSION = "0.2.0";
+const LAUNCHER_NOTES =
+  "### English\n\n- The shelf remembers the filter you chose.\n- **Fixed:** the check for updates no longer stalls on a slow connection.\n- See the [release page](https://github.com/SidereaSuite/SidereaLauncher/releases).\n\n" +
+  "### Deutsch\n\n- Das Regal merkt sich den gewählten Filter.\n- **Behoben:** die Suche nach Updates hängt bei langsamer Verbindung nicht mehr.\n- Siehe die [Release-Seite](https://github.com/SidereaSuite/SidereaLauncher/releases).";
+
+/** Set in the session when the demo has "restarted", so the reloaded page is up to date. */
+const UPDATED_KEY = "siderea-launcher-demo-updated";
 
 function app(id: string, name: string, en: string, de: string, overrides: Partial<AppInfo> = {}): AppInfo {
   return {
@@ -52,7 +61,7 @@ function fixtures(scenario: Scenario): AppInfo[] {
     { available: { version: "1.6.0", pubDate: "2026-12-04T12:15:17Z", notes: NOTES, installable: true } },
   );
   if (scenario === "fresh") return [show, planets];
-  if (scenario === "default") {
+  if (scenario === "default" || scenario === "update" || scenario === "update-deb") {
     return [
       { ...show, installed: installed("1.0.0"), updateAvailable: true },
       { ...planets, installed: installed("1.6.0") },
@@ -86,10 +95,22 @@ export function demoStartupInstalls(scenario: Scenario): string[] {
   return scenario === "all" ? ["demo-working"] : [];
 }
 
+/** The scenarios in which the demo looks for a new launcher by itself when the page opens, so the dialog can be looked at. */
+export function demoStartupSelfCheck(scenario: Scenario): boolean {
+  return scenario === "update" || scenario === "update-deb";
+}
+
 const wait = (ms: number): Promise<void> => new Promise((resolve) => setTimeout(resolve, ms));
 
 export function createDemoBackend(scenario: Scenario, speed = 1): Backend {
   let apps = fixtures(scenario);
+  let updated = (() => {
+    try {
+      return typeof sessionStorage !== "undefined" && sessionStorage.getItem(UPDATED_KEY) === "yes";
+    } catch {
+      return false;
+    }
+  })();
   let settings: Settings = { os: "macos", installFolder: "/Applications", autoCheck: true, lastChecked: null };
   const listeners = new Set<(progress: Progress) => void>();
   const cancelled = new Set<string>();
@@ -158,6 +179,36 @@ export function createDemoBackend(scenario: Scenario, speed = 1): Backend {
     },
     openUrl: async (url) => {
       window.open(url, "_blank", "noopener");
+    },
+    checkSelfUpdate: async () => {
+      await wait(500 * speed);
+      // The `fresh` scenario is the one where the launcher is current, so a manual check can be seen to answer "up to date".
+      if (scenario === "fresh" || updated) return null;
+      return {
+        version: LAUNCHER_VERSION,
+        notes: LAUNCHER_NOTES,
+        download: async (onProgress) => {
+          for (let step = 0; step <= 10; step++) {
+            onProgress(step / 10);
+            await wait(200 * speed);
+          }
+        },
+        install: async () => {
+          await wait(400 * speed);
+        },
+        close: () => {},
+      };
+    },
+    selfUpdateSupported: async () => scenario !== "update-deb",
+    relaunch: async () => {
+      // A restart in the demo is a reload of the page; the page then remembers that it has the new version.
+      updated = true;
+      try {
+        sessionStorage.setItem(UPDATED_KEY, "yes");
+      } catch {
+        // No storage (a test, a blocked page): the flag in memory is enough until the reload.
+      }
+      if (typeof window !== "undefined" && typeof window.location?.reload === "function") window.location.reload();
     },
   };
 }

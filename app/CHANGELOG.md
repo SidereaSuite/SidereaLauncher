@@ -2,12 +2,15 @@
 
 ## Unreleased
 
+## 0.1.0 — 2026-12-14
+
 ### English
 
 - First version of the launcher: it shows the apps of the Siderea suite (Siderea Show and Siderea Planets), which of them are installed and in which version, and which have an update. Filter by All, Installed and Updates, and check for updates by hand or at start.
 - **Install, update, open and uninstall** an app. Downloads are checked against the signature of the app before anything is installed, and a file that does not verify is never installed. Progress is shown on the tile and a download can be cancelled. An app that is running is not updated or removed; the launcher asks you to quit it first.
 - **What’s new** shows the release notes of the available version in the language of the window.
 - On macOS the app goes to `/Applications` (an app found in `~/Applications` is updated there) and an uninstall moves it to the Trash. On Windows the installer of the app runs silently and an uninstall runs its uninstaller. On Linux the AppImage is placed in the launcher’s own folder with a menu entry; an app installed as a `.deb` is shown, and its updates come through the package manager.
+- **The launcher updates itself.** It looks for a new version of itself at start (at most once a day, with the same switch that checks the apps) and on demand in the settings. A new version opens a dialog with the release notes and **Install and restart**, **Later** or **Skip this version**; the update is checked against the launcher’s signature before it replaces the app. An installation that cannot update itself, such as a `.deb`, points to the release page instead.
 - German and English, following the system language; dark and light, following the system appearance. The window uses Carbon, the shared design of the Siderea apps.
 
 ### Deutsch
@@ -16,4 +19,5 @@
 - **Installieren, Aktualisieren, Öffnen und Deinstallieren** einer App. Downloads werden gegen die Signatur der App geprüft, bevor etwas installiert wird; eine Datei, die nicht stimmt, wird nie installiert. Der Fortschritt steht auf der Kachel, ein Download lässt sich abbrechen. Eine laufende App wird weder aktualisiert noch entfernt; der Launcher bittet darum, sie zu beenden.
 - **Was ist neu** zeigt die Versionshinweise der verfügbaren Version in der Sprache des Fensters.
 - Unter macOS kommt die App nach `/Applications` (eine App in `~/Applications` wird dort aktualisiert), und Deinstallieren legt sie in den Papierkorb. Unter Windows läuft das Installationsprogramm der App unauffällig, und Deinstallieren startet ihr Deinstallationsprogramm. Unter Linux liegt das AppImage im eigenen Ordner des Launchers mit einem Menüeintrag; eine App als `.deb` wird angezeigt, ihre Updates kommen über die Paketverwaltung.
+- **Der Launcher aktualisiert sich selbst.** Er sucht beim Start (höchstens einmal am Tag, mit demselben Schalter, der die Apps prüft) und auf Wunsch in den Einstellungen nach einer neuen Version seiner selbst. Eine neue Version öffnet einen Dialog mit den Versionshinweisen und **Installieren und neu starten**, **Später** oder **Version überspringen**; das Update wird gegen die Signatur des Launchers geprüft, bevor es die App ersetzt. Eine Installation, die sich nicht selbst ersetzen kann (etwa ein `.deb`), verweist stattdessen auf die Release-Seite.
 - Deutsch und Englisch nach der Systemsprache, dunkel und hell nach dem System. Das Fenster nutzt Carbon, das gemeinsame Design der Siderea-Apps.

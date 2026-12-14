@@ -1,11 +1,11 @@
 <script setup lang="ts">
 import { computed, onMounted, onUnmounted, ref } from "vue";
-import { api } from "./api";
-import { demoStartupInstalls } from "./demo";
-import { scenario } from "./api";
+import { api, inTauri, scenario } from "./api";
+import { demoStartupInstalls, demoStartupSelfCheck } from "./demo";
 import { createLauncher } from "./launcher";
 import { errorMessage } from "./logic/errors";
 import { appsForThisSystem, countApps, filterApps, type Filter } from "./logic/filter";
+import { browserStorage, createSelfUpdate, memoryStorage, startupCheckDelay } from "./selfUpdate";
 import { statusParts, summaryLine } from "./logic/summary";
 import { deriveTile, type ActionId } from "./logic/tile";
 import { lang, tr } from "./text";
@@ -13,11 +13,19 @@ import type { AppInfo } from "./types";
 import AppTile from "./components/AppTile.vue";
 import ConfirmDialog from "./components/ConfirmDialog.vue";
 import NotesDialog from "./components/NotesDialog.vue";
+import SelfUpdateDialog from "./components/SelfUpdateDialog.vue";
 import SettingsDialog from "./components/SettingsDialog.vue";
 import StatusBar from "./components/StatusBar.vue";
 import Toolbar from "./components/Toolbar.vue";
 
 const launcher = createLauncher(api);
+const selfUpdate = createSelfUpdate({
+  check: () => api.checkSelfUpdate(),
+  relaunch: () => api.relaunch(),
+  installSupported: () => api.selfUpdateSupported(),
+  now: () => Date.now(),
+  storage: inTauri() ? browserStorage : memoryStorage(),
+});
 const filter = ref<Filter>("all");
 const showSettings = ref(false);
 const notesFor = ref<AppInfo | null>(null);
@@ -32,6 +40,9 @@ const status = computed(() =>
 );
 const system = computed(() => tr(`platform.${launcher.settings.value?.os ?? "macos"}`));
 const emptyText = computed(() => (filter.value === "installed" ? tr("empty.installed") : tr("empty.updates")));
+
+// Restarting the launcher would cut off an app that is being installed or removed.
+const appsBusy = computed(() => Object.values(launcher.operations).some((operation) => !operation.failed));
 
 const tileOf = (app: AppInfo) => deriveTile(app, launcher.operations[app.id]);
 
@@ -67,12 +78,33 @@ function onUninstall(): void {
   if (app) void launcher.uninstall(app.id);
 }
 
+// Check for launcher updates (settings dialog). A new version opens its dialog, which takes the place of the settings.
+async function onCheckLauncher(): Promise<void> {
+  await selfUpdate.checkNow();
+  if (selfUpdate.state.update) showSettings.value = false;
+}
+
+function closeSettings(): void {
+  showSettings.value = false;
+  selfUpdate.clearNote();
+}
+
+let startupTimer: number | undefined;
 onMounted(async () => {
   document.documentElement.lang = lang;
   await launcher.start();
   for (const id of demoStartupInstalls(scenario)) void launcher.install(id);
+  // The same switch that checks the apps at start looks for a new launcher, at most once a day.
+  const delay = startupCheckDelay(inTauri(), import.meta.env.DEV, demoStartupSelfCheck(scenario));
+  if (delay !== null) {
+    const enabled = launcher.settings.value?.autoCheck ?? false;
+    startupTimer = window.setTimeout(() => void selfUpdate.startCheck(enabled), delay);
+  }
 });
-onUnmounted(() => launcher.stop());
+onUnmounted(() => {
+  launcher.stop();
+  window.clearTimeout(startupTimer);
+});
 </script>
 
 <template>
@@ -109,9 +141,13 @@ onUnmounted(() => launcher.stop());
     <SettingsDialog
       v-if="showSettings && launcher.settings.value"
       :settings="launcher.settings.value"
-      @close="showSettings = false"
+      :checking="selfUpdate.state.checking"
+      :note="selfUpdate.state.note"
+      @close="closeSettings"
       @auto-check="launcher.setAutoCheck($event)"
+      @check-launcher="onCheckLauncher"
     />
+    <SelfUpdateDialog v-if="selfUpdate.state.update" :flow="selfUpdate" :busy="appsBusy" />
   </div>
 </template>
 

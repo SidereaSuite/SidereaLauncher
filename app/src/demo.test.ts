@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { api, inTauri } from "./api";
-import { createDemoBackend, demoStartupInstalls, scenarioFromSearch } from "./demo";
+import { createDemoBackend, demoStartupInstalls, demoStartupSelfCheck, scenarioFromSearch } from "./demo";
 import { deriveTile } from "./logic/tile";
 import type { Progress } from "./types";
 
@@ -8,6 +8,8 @@ describe("scenarioFromSearch", () => {
   it("reads the scenario from the address and falls back to the default", () => {
     expect(scenarioFromSearch("?scenario=all")).toBe("all");
     expect(scenarioFromSearch("?scenario=fresh")).toBe("fresh");
+    expect(scenarioFromSearch("?scenario=update")).toBe("update");
+    expect(scenarioFromSearch("?scenario=update-deb")).toBe("update-deb");
     expect(scenarioFromSearch("?scenario=nonsense")).toBe("default");
     expect(scenarioFromSearch("")).toBe("default");
   });
@@ -25,6 +27,13 @@ describe("the demo scenarios", () => {
   it("the default shows two tiles: one with an update, one up to date", async () => {
     const apps = await createDemoBackend("default").listApps();
     expect(apps.map((app) => deriveTile(app, undefined).kind)).toEqual(["updateAvailable", "upToDate"]);
+  });
+
+  it("the update scenarios show the tiles of the default, so the dialog sits over a plain shelf", async () => {
+    for (const scenario of ["update", "update-deb"] as const) {
+      const apps = await createDemoBackend(scenario).listApps();
+      expect(apps.map((app) => app.id), scenario).toEqual(["show", "planets"]);
+    }
   });
 
   it("the fresh scenario has two tiles that are not installed", async () => {
@@ -72,5 +81,45 @@ describe("the demo backend", () => {
     const apps = await backend.checkUpdates();
     expect(apps.filter((app) => app.checkError !== null).map((app) => app.id)).toEqual(["demo-error"]);
     expect((await backend.getSettings()).lastChecked).not.toBeNull();
+  });
+});
+
+describe("the demo of the launcher's own update", () => {
+  it("offers a new version with notes in both languages, which a manual check can show in any scenario but fresh", async () => {
+    for (const scenario of ["default", "all", "update", "update-deb"] as const) {
+      const offer = await createDemoBackend(scenario, 0).checkSelfUpdate();
+      expect(offer?.version, scenario).toBe("0.2.0");
+      expect(offer?.notes, scenario).toMatch(/### English[\s\S]*### Deutsch/);
+    }
+    expect(await createDemoBackend("fresh", 0).checkSelfUpdate()).toBeNull();
+  });
+
+  it("reports progress while it downloads, and installs", async () => {
+    const offer = await createDemoBackend("update", 0).checkSelfUpdate();
+    const seen: Array<number | null> = [];
+    await offer?.download((fraction) => seen.push(fraction));
+    expect(seen.length).toBeGreaterThan(2);
+    expect(seen.at(-1)).toBe(1);
+    await expect(offer?.install()).resolves.toBeUndefined();
+  });
+
+  it("cannot install itself only in the update-deb scenario", async () => {
+    expect(await createDemoBackend("update", 0).selfUpdateSupported()).toBe(true);
+    expect(await createDemoBackend("default", 0).selfUpdateSupported()).toBe(true);
+    expect(await createDemoBackend("update-deb", 0).selfUpdateSupported()).toBe(false);
+  });
+
+  it("is up to date after the restart", async () => {
+    const backend = createDemoBackend("update", 0);
+    expect(await backend.checkSelfUpdate()).not.toBeNull();
+    await backend.relaunch();
+    expect(await backend.checkSelfUpdate()).toBeNull();
+  });
+
+  it("looks by itself at the start only in the two update scenarios", () => {
+    expect(demoStartupSelfCheck("update")).toBe(true);
+    expect(demoStartupSelfCheck("update-deb")).toBe(true);
+    expect(demoStartupSelfCheck("default")).toBe(false);
+    expect(demoStartupSelfCheck("all")).toBe(false);
   });
 });

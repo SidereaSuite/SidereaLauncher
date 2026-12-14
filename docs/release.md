@@ -3,11 +3,12 @@
 Ein Tag `v<version>` baut Siderea Launcher für macOS, Windows und Linux, signiert und notarisiert die Mac-App und legt alles als
 **Entwurf** (Draft) in GitHub Releases ab. Philipp prüft den Entwurf und veröffentlicht ihn. Der Ablauf steht in
 `.github/workflows/release.yml`; geprüft wird bei jedem Push von `.github/workflows/ci.yml`. Es gibt eine Version für alle drei
-Plattformen und nur Tags `v<version>`. Die Pipeline ist die von Siderea Show, **ohne alles, was zum Updater gehört**: der Launcher
-aktualisiert sich noch nicht selbst (siehe „Offen“).
+Plattformen und nur Tags `v<version>`. Die Pipeline ist die von Siderea Show, **einschließlich des Updaters**: der Launcher aktualisiert
+sich über GitHub Releases selbst (Abschnitt „Selbstaktualisierung“).
 
-**Stand (2026-12-14): noch nie gelaufen.** Das Repository existiert noch nicht auf GitHub. `release.yml` und `ci.yml` sind mit `actionlint`
-und durch Lesen geprüft, der Mac-Debug-Bau lokal. Windows und Linux sind noch nie gebaut worden, nicht einmal lokal.
+**Stand (2026-12-14): die Release-Pipeline ist noch nie gelaufen.** Das Repository `SidereaSuite/SidereaLauncher` existiert auf GitHub und ist
+öffentlich; es ist noch kein Tag gepusht und kein Release angelegt. `release.yml` und `ci.yml` sind mit `actionlint` und durch Lesen geprüft,
+der Mac-Debug-Bau lokal (Updater-Dateien und `latest.json` entstehen nur im Release-Lauf, nie lokal). Windows und Linux sind noch nie gebaut worden, nicht einmal lokal.
 
 ## Was ein Release liefert
 
@@ -16,6 +17,7 @@ und durch Lesen geprüft, der Mac-Debug-Bau lokal. Windows und Linux sind noch n
 | macOS | `Siderea-Launcher_<version>_macOS-universal.dmg` (Apple Silicon und Intel), signiert und notarisiert | `macos-latest` |
 | Windows | `…_Windows-x64-setup.exe` (NSIS) | `windows-latest` |
 | Linux | `…_Linux-x64.AppImage` und `…_Linux-x64.deb` | `ubuntu-22.04` |
+| Updater | `latest.json` (Version, Notizen, je System Adresse und Signatur), `…_macOS-universal.app.tar.gz`, dazu je eine `.sig` für `.app.tar.gz`, `…-setup.exe` und `.AppImage` | `tauri-action` (`uploadUpdaterJson`) |
 | alle | `SHA256SUMS.txt` über alle Dateien | |
 
 Die Namen setzt `releaseAssetNamePattern` in `release.yml`. Linux baut auf 22.04, weil AppImage und `.deb` gegen die glibc der
@@ -26,7 +28,7 @@ beschränkt die Windows-Bündel auf `nsis`.
 
 | Was | Wert |
 |---|---|
-| Repository | `github.com/SidereaSuite/SidereaLauncher` (öffentlich, noch nicht angelegt) |
+| Repository | `github.com/SidereaSuite/SidereaLauncher` (öffentlich) |
 | Bundle-ID | `de.kuhlmay.siderea.launcher` |
 | Produktname | `Siderea Launcher` (Bündel `Siderea Launcher.app`) |
 | Apple-Team | `75QWYYP7DB` (wie bei Show und Planets) |
@@ -48,7 +50,11 @@ hängen am Team, nicht an der App).
 | `APPLE_API_ISSUER` | Issuer-ID desselben Schlüssels (UUID) |
 | `APPLE_API_KEY_CONTENT` | Inhalt der `AuthKey_<ID>.p8`, samt `-----BEGIN PRIVATE KEY-----`-Zeilen |
 
-Es gibt **keine** `TAURI_SIGNING_*`-Secrets: solange der Launcher keinen Updater hat, signiert der Bau keine Updater-Dateien.
+| `TAURI_SIGNING_PRIVATE_KEY` | Privater Schlüssel des Updaters (minisign), Inhalt der Datei `~/.tauri/siderea-launcher.key` |
+| `TAURI_SIGNING_PRIVATE_KEY_PASSWORD` | Kennwort dieses Schlüssels (Schlüsselbund-Eintrag `siderea-launcher-updater-key`) |
+
+Die sechs Apple-Secrets liegen laut Philipp auf Organisationsebene, die beiden `TAURI_SIGNING_*` am Repository (Stand 2026-12-14). Die
+Prüfung am Anfang des Release-Laufs (`create-release`) bricht ab, wenn eines der acht fehlt oder `tauri.conf.json` noch den Platzhalter-Schlüssel hat.
 
 ```bash
 base64 -i Zertifikat.p12 | gh secret set APPLE_CERTIFICATE --repo SidereaSuite/SidereaLauncher
@@ -58,6 +64,32 @@ gh secret set APPLE_API_KEY --repo SidereaSuite/SidereaLauncher
 gh secret set APPLE_API_ISSUER --repo SidereaSuite/SidereaLauncher
 gh secret set APPLE_API_KEY_CONTENT --repo SidereaSuite/SidereaLauncher < AuthKey_XXXXXXXXXX.p8
 ```
+
+## Selbstaktualisierung
+
+Der Launcher aktualisiert sich selbst wie Siderea Show: das Tauri-Plugin `tauri-plugin-updater` liest beim Start (höchstens einmal am Tag,
+nur wenn der Schalter „Beim Start nach Updates suchen“ in den Einstellungen an ist) und auf Knopfdruck („Nach Launcher-Updates suchen“ in den
+Einstellungen) die Datei
+
+    https://github.com/SidereaSuite/SidereaLauncher/releases/latest/download/latest.json
+
+(`plugins.updater.endpoints` in `app/src-tauri/tauri.conf.json`). `latest.json` schreibt `tauri-action` beim Bau in den Entwurf; sie liegt erst
+im Release, wenn Philipp den Entwurf **veröffentlicht** („latest“ gibt es nur für veröffentlichte Releases). Das Plugin prüft die Signatur des
+Downloads gegen den öffentlichen Schlüssel `plugins.updater.pubkey` und ersetzt dann die App; danach startet `tauri-plugin-process` sie neu.
+
+- **Schlüssel:** das Paar wurde mit `pnpm tauri signer generate -w ~/.tauri/siderea-launcher.key` erzeugt. Der öffentliche Teil steht in
+  `tauri.conf.json` (Schlüssel-ID `8EBECDD8440AF7AD`, ein Test hält das fest), der private Teil und das Kennwort nur in den beiden Secrets, in der Datei
+  und im Schlüsselbund. **Geht der private Schlüssel verloren, kann kein installierter Launcher mehr ein Update annehmen**; dann hilft nur eine
+  neue Installation von Hand mit einem neuen Schlüssel. Der Schlüssel des Launchers ist ein anderer als der von Show und Planets.
+- **Release-Overlay:** `app/src-tauri/tauri.release.conf.json` schaltet nur `bundle.createUpdaterArtifacts` ein; `release.yml` übergibt es mit
+  `--config`, `ci.yml` und der lokale Bau nicht (sonst bräuchte jeder Bau den privaten Schlüssel).
+- **Vollständigkeitsprüfung:** der Job „Checksums and completeness“ verlangt `latest.json` mit Eintrag und Signatur für `darwin-aarch64`, `darwin-x86_64`,
+  `windows-x86_64` und `linux-x86_64` und der Version des Tags, dazu die `.app.tar.gz` und alle `.sig`-Dateien. Drei Jobs schreiben `latest.json` nacheinander;
+  ein verlorener Schreibvorgang fällt dort auf.
+- **Linux `.deb`** aktualisiert sich nicht selbst (die Paketverwaltung ist zuständig); der Dialog verweist dann auf die Release-Seite. Ein
+  AppImage, die macOS-App und der Windows-Installer können es. Ein Debug-Build (`pnpm tauri dev`) sucht nie.
+- **Der erste Launcher, der sich aktualisieren kann, ist 0.1.0.** Ein echtes Update lässt sich erst mit dem **zweiten** Release erproben
+  (0.1.1 oder 0.2.0): eine installierte 0.1.0 muss es dann finden, laden, prüfen und sich ersetzen. Das ist lokal nicht möglich und noch nicht geschehen.
 
 ## Veröffentlichen
 
@@ -71,7 +103,7 @@ gh secret set APPLE_API_KEY_CONTENT --repo SidereaSuite/SidereaLauncher < AuthKe
 4. **Committen und taggen:** ein Commit `[TASK] Release <version>`, dann `git tag -a v<version> -m "Siderea Launcher <version>"`.
 5. **Pushen, nur nach Philipps OK:** `git push origin main v<version>`. Der Lauf startet nur, wenn die Repository-Variable
    `RELEASES_ENABLED` auf `true` steht: `gh variable set RELEASES_ENABLED --body true -R SidereaSuite/SidereaLauncher`.
-6. **Entwurf prüfen:** alle Dateien der Tabelle da, Text aus dem Changelog, `SHA256SUMS.txt` vorhanden. Das `.dmg` auf einem Mac laden und
+6. **Entwurf prüfen:** alle Dateien der Tabelle da (auch `latest.json` und die `.sig`-Dateien), Text aus dem Changelog, `SHA256SUMS.txt` vorhanden. Das `.dmg` auf einem Mac laden und
    öffnen (`spctl -a -vv -t exec "/Applications/Siderea Launcher.app"` nennt „Notarized Developer ID“). Installer und AppImage zumindest starten.
 7. **Veröffentlichen:** „Publish release“.
 
@@ -82,18 +114,15 @@ Ein Probelauf mit einer Vorabversion (`0.1.0-rc.1`) geht wie bei Show; danach En
 ```bash
 cd app && pnpm tauri build --debug --no-bundle     # Ergebnis: target/debug/launcher-app (am 2026-12-14 auf macOS gebaut)
 cd app && pnpm tauri build --bundles app           # unsigniertes Mac-Bündel: target/release/bundle/macos/Siderea Launcher.app
+cd app && pnpm tauri build --debug --bundles app   # dasselbe als Debug-Bau: target/debug/bundle/macos/Siderea Launcher.app
 ```
+
+Beide bauen **ohne** Updater-Dateien (kein `--config src-tauri/tauri.release.conf.json`, kein privater Schlüssel nötig).
 
 ## Offen
 
-- **Selbstaktualisierung des Launchers.** Nicht angeschlossen, weil sie einen Schlüssel braucht, den nur Philipp anlegen kann. Schritte:
-  1. `cd app && pnpm tauri signer generate -w ~/.tauri/siderea-launcher.key` (Kennwort nicht leer), den öffentlichen Schlüssel sichern, den privaten sichern.
-  2. `tauri-plugin-updater` und `tauri-plugin-process` in `app/src-tauri/Cargo.toml` und `lib.rs` aufnehmen, `plugins.updater` (Endpunkt
-     `https://github.com/SidereaSuite/SidereaLauncher/releases/latest/download/latest.json`, `pubkey`) in `tauri.conf.json`, eine Capability.
-  3. `app/src-tauri/tauri.release.conf.json` mit `bundle.createUpdaterArtifacts: true` und `--config` in `release.yml`.
-  4. Secrets `TAURI_SIGNING_PRIVATE_KEY` und `TAURI_SIGNING_PRIVATE_KEY_PASSWORD`, `uploadUpdaterJson: true` und die `latest.json`-Prüfung im Job
-     „Checksums and completeness“ wieder aufnehmen (Vorlage: `SidereaShow/.github/workflows/release.yml`, `docs/release.md` dort).
-  5. Oberfläche: eine Zeile in den Einstellungen und ein Dialog; Texte in `i18n.ts`.
+- **Die Selbstaktualisierung ist noch nie gegen ein echtes Release gelaufen**: weder die Signatur der Updater-Dateien noch `latest.json` noch der Ersatz
+  der laufenden App. Erster echter Test: nach dem zweiten Release eine installierte 0.1.0 starten und das Update annehmen (auf allen drei Systemen).
 - **Windows und Linux** sind nur mit Fakes getestet. Vor dem ersten Release: eine Installation, ein Update und ein Entfernen je System von
   Hand, mit `SIDEREA_LAUNCHER_SANDBOX` wo es geht. Das stille Verhalten des NSIS-Installers (`/S`, `_?=`-Deinstallation) ist nicht erprobt.
 - **Windows-Signatur** fehlt (SmartScreen).

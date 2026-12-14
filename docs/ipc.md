@@ -16,13 +16,24 @@ Alle Namen sind camelCase auf der JavaScript-Seite (`invoke("install_app", { id 
 | `open_app` | `id` | – | Startet die installierte App. |
 | `uninstall_app` | `id` | `AppInfo` | Papierkorb (macOS, Linux) bzw. Deinstallationsprogramm (Windows). |
 | `get_settings` | – | `Settings` | `os`, `installFolder` (nur macOS), `autoCheck`, `lastChecked` (Sekunden seit 1970). |
-| `set_auto_check` | `autoCheck` | `Settings` | Prüfung beim Start an oder aus. |
+| `set_auto_check` | `autoCheck` | `Settings` | Prüfung beim Start an oder aus. Gilt für die Apps **und** für den Launcher selbst. |
+| `update_install_supported` | – | `bool` | Ob sich diese Installation selbst ersetzen kann: nie im Debug-Build, unter Linux nur als AppImage (ein `.deb` gehört der Paketverwaltung). `app/src-tauri/src/update_commands.rs`. |
 
 Zu jeder App höchstens eine Aktion gleichzeitig; eine zweite antwortet mit `busy`.
 
 **Fehler** kommen als Objekt `{ code, detail }` (`ErrorDto`). `code` ist einer von `network`, `feed`, `noBuild`, `signature`, `running`,
 `cancelled`, `permissionDenied`, `install`, `notInstalled`, `systemPackage`, `unknownApp`, `busy`, `io`, `unsupported`; das Fenster macht daraus
 einen Satz (`app/src/logic/errors.ts`), `detail` ist der technische Text für einen Fehlerbericht.
+
+## Selbstaktualisierung des Launchers
+
+Sie läuft **nicht** über `launcher-core`, sondern über die Plugins `tauri-plugin-updater` und `tauri-plugin-process`, die das Fenster direkt
+aufruft (`@tauri-apps/plugin-updater`, `@tauri-apps/plugin-process`, in `app/src/api.ts`); die Capability `updater` (`capabilities/updater.json`)
+erlaubt `updater:default`, `process:allow-restart` und `core:resources:allow-close` (für `Update.close()`). Das Plugin liest `latest.json` aus
+`plugins.updater.endpoints`, prüft die Signatur gegen `plugins.updater.pubkey` und installiert. Im `Backend` (`app/src/types.ts`) sind es
+`checkSelfUpdate()` (liefert `UpdateOffer` oder `null`; wirft, wenn der Feed nicht erreichbar ist), `selfUpdateSupported()` (der Command oben)
+und `relaunch()`. Ablauf und Regeln: `app/src/selfUpdate.ts` und `app/src/logic/updates.ts`; die Notizen der Version (`### English` /
+`### Deutsch`) trennt `splitNotes`. Gemerkt werden im `localStorage` des Fensters nur die Zeit der letzten Prüfung und die übersprungene Version.
 
 ## Ereignis
 
@@ -43,9 +54,13 @@ fotografieren, ohne die Shell. `cd app && pnpm dev`, dann `http://localhost:1440
 | `scenario` | `default` | Show mit Update, Planets aktuell |
 | | `fresh` | beide nicht installiert |
 | | `all` | sechs Kacheln, jeder Zustand: Update, aktuell, nicht installiert, **installiert gerade** (bleibt bei 40 %, bis man abbricht), Fehler (Prüfung fehlgeschlagen), nur iPhone |
+| | `update` | wie `default`, dazu öffnet sich nach etwa zwei Sekunden der Dialog „Siderea Launcher 0.2.0 ist verfügbar“; „Installieren und neu starten“ läuft mit Fortschritt ab, der „Neustart“ lädt die Seite neu und der Launcher ist danach aktuell |
+| | `update-deb` | wie `update`, aber die Installation kann sich nicht selbst aktualisieren (Hinweis und Link zur Release-Seite, der Knopf ist gesperrt) |
 | `lang` | `en`, `de` | überschreibt die Systemsprache (nur im Demo-Backend) |
 
-Das Demo-Backend schreibt nichts auf die Platte; ein Neuladen setzt alles zurück. Die Erscheinung folgt dem System des Browsers.
+In jedem Szenario außer `fresh` findet auch „Nach Launcher-Updates suchen“ in den Einstellungen die Version 0.2.0 und öffnet den Dialog; in `fresh`
+meldet es „Siderea Launcher ist aktuell.“ Das Demo-Backend schreibt nichts auf die Platte (die Prüfzeit liegt nur im Speicher, damit jedes Laden wieder
+sucht); ein Neuladen setzt alles zurück. Die Erscheinung folgt dem System des Browsers.
 
 ## Sandbox
 

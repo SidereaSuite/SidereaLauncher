@@ -47,7 +47,7 @@ Nur **eine** primäre Schaltfläche je Kachel (das Update). Installieren ist ein
 
 ## Verhalten
 
-- **Prüfen:** beim Start (abschaltbar in den Einstellungen) und auf Knopfdruck. Jeder Feed einzeln: schlägt einer fehl, ist nur seine Kachel
+- **Prüfen:** beim Start (abschaltbar in den Einstellungen; dasselbe gilt für die Suche nach einem neuen Launcher) und auf Knopfdruck. Jeder Feed einzeln: schlägt einer fehl, ist nur seine Kachel
   im Fehlerzustand. Eine erfolgreiche Prüfung räumt alte Fehler von Aktionen weg.
 - **Installieren und Aktualisieren** laufen im Hintergrund; das Fenster bleibt bedienbar. Reihenfolge: laden, Signatur prüfen, installieren.
   Eine Signatur, die nicht stimmt, bricht ab, es wird nichts installiert. Abbrechen geht nur beim Laden.
@@ -56,7 +56,17 @@ Nur **eine** primäre Schaltfläche je Kachel (das Update). Installieren ist ein
   startet ihr Deinstallationsprogramm. Eigene Dateien bleiben.
 - **Was ist neu:** Dialog mit den Versionshinweisen der verfügbaren Version in der Sprache des Fensters. Die Hinweise sind fremder Inhalt und
   werden nie als HTML gezeichnet (`app/src/logic/markdown.ts`); Links gehen nur mit `https://` und öffnen im Browser.
-- **Einstellungen:** Prüfung beim Start (Schalter), Installationsordner (macOS, nur Anzeige), Version des Launchers, Lizenzhinweis.
+- **Einstellungen:** Prüfung beim Start (Schalter; er gilt für die Apps **und** den Launcher selbst), Installationsordner (macOS, nur Anzeige),
+  Version des Launchers mit der Schaltfläche **Nach Launcher-Updates suchen** (daneben die Antwort: „Siderea Launcher ist aktuell.“ oder dass keine
+  Versionsangaben geholt werden konnten), Lizenzhinweis.
+- **Neuer Launcher** (`SelfUpdateDialog.vue`): beim Start (nach etwa fünf Sekunden, höchstens einmal am Tag, nur mit dem Schalter oben) und auf Knopfdruck
+  sucht der Launcher eine neue Version seiner selbst. Gibt es eine, öffnet sich ein Dialog mit der Version, der eigenen Version und den Versionshinweisen
+  im Abschnitt der Fenstersprache (dieselbe Darstellung wie „Was ist neu“, nie HTML, `NotesBody.vue`), dazu **Version überspringen**, **Später** und die
+  primäre Schaltfläche **Installieren und neu starten**. Esc bedeutet Später. Beim Laden zeigt der Dialog einen Fortschrittsbalken und ist gesperrt; ein
+  Fehler steht im Dialog und die Schaltfläche bleibt für einen neuen Versuch. Die Signatur prüft das Plugin. Der automatische Start-Check schweigt über
+  die übersprungene Version und jede ältere; die Schaltfläche in den Einstellungen zeigt sie wieder. Ist gerade eine App am Installieren oder Entfernen,
+  ist „Installieren und neu starten“ gesperrt (der Neustart würde sie abbrechen). Eine Installation, die sich nicht selbst ersetzen kann (Linux `.deb`),
+  zeigt statt dessen den Hinweis mit einem Link zur Release-Seite. Ein Debug-Build (`pnpm tauri dev`) sucht nie.
 - **Dialoge:** Esc und Klick auf den Hintergrund schließen; die Schaltfläche, die ohne Folgen ist, hat den Fokus.
 - **Tastatur und Vorlesen:** alles ist mit Tab erreichbar, der Fokusring ist der Carbon-Ring; Zustandszeilen sind `role="status"`,
   der Balken ein `progressbar`.

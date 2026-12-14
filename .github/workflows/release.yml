@@ -2,8 +2,8 @@ name: Release
 
 # A tag v<version> builds, signs and publishes Siderea Launcher for macOS, Windows and Linux as a draft release.
 # How to set up the secrets and how to release: docs/release.md. Checks of the code itself are ci.yml's job.
-# While the repository is private the run is switched off: it only starts when the repository variable RELEASES_ENABLED is "true"
-# (macOS and Windows runners are not wanted yet), so a stray `git push --tags` costs nothing. See docs/release.md.
+# The run is switched off until the repository variable RELEASES_ENABLED is "true" (macOS and Windows runners cost money),
+# so a stray `git push --tags` costs nothing. See docs/release.md.
 on:
   push:
     tags: ["v*"]
@@ -74,9 +74,9 @@ jobs:
             echo "RELEASE_NOTES_EOF"
           } >> "$GITHUB_OUTPUT"
 
-      # Without these secrets Tauri would quietly build an unsigned bundle, so stop here, before any draft exists and before the
-      # (ten-fold priced) macOS runner starts. The launcher has no updater of its own yet, so there is no updater key to check.
-      - name: Check the signing secrets
+      # Without these secrets Tauri would quietly build an unsigned bundle, and a placeholder public key only fails at the very end of
+      # the build, so stop here, before any draft exists and before the (ten-fold priced) macOS runner starts.
+      - name: Check the signing secrets and the updater public key
         env:
           APPLE_CERTIFICATE: ${{ secrets.APPLE_CERTIFICATE }}
           APPLE_CERTIFICATE_PASSWORD: ${{ secrets.APPLE_CERTIFICATE_PASSWORD }}
@@ -84,13 +84,20 @@ jobs:
           APPLE_API_ISSUER: ${{ secrets.APPLE_API_ISSUER }}
           APPLE_API_KEY: ${{ secrets.APPLE_API_KEY }}
           APPLE_API_KEY_CONTENT: ${{ secrets.APPLE_API_KEY_CONTENT }}
+          TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
+          TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY_PASSWORD }}
         run: |
           missing=""
-          for name in APPLE_CERTIFICATE APPLE_CERTIFICATE_PASSWORD APPLE_SIGNING_IDENTITY APPLE_API_ISSUER APPLE_API_KEY APPLE_API_KEY_CONTENT; do
+          for name in APPLE_CERTIFICATE APPLE_CERTIFICATE_PASSWORD APPLE_SIGNING_IDENTITY APPLE_API_ISSUER APPLE_API_KEY APPLE_API_KEY_CONTENT \
+            TAURI_SIGNING_PRIVATE_KEY TAURI_SIGNING_PRIVATE_KEY_PASSWORD; do
             [ -n "${!name}" ] || missing="$missing $name"
           done
           if [ -n "$missing" ]; then
             echo "::error::Missing repository secrets:$missing (see docs/release.md)"
+            exit 1
+          fi
+          if grep -q PLACEHOLDER app/src-tauri/tauri.conf.json; then
+            echo "::error::app/src-tauri/tauri.conf.json still has the placeholder public key (see docs/release.md)"
             exit 1
           fi
 
@@ -201,6 +208,10 @@ jobs:
         uses: tauri-apps/tauri-action@1deb371b0cd8bd54025b384f1cd735e725c4060f # action-v1.0.0
         env:
           GITHUB_TOKEN: ${{ github.token }}
+          # Updater artifacts: the bundles are signed with this key; the public half is plugins.updater.pubkey in tauri.conf.json
+          # (docs/release.md).
+          TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
+          TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY_PASSWORD }}
           # macOS signing and notarisation; empty on the other platforms.
           APPLE_CERTIFICATE: ${{ runner.os == 'macOS' && secrets.APPLE_CERTIFICATE || '' }}
           APPLE_CERTIFICATE_PASSWORD: ${{ runner.os == 'macOS' && secrets.APPLE_CERTIFICATE_PASSWORD || '' }}
@@ -209,14 +220,17 @@ jobs:
           APPLE_API_KEY: ${{ runner.os == 'macOS' && secrets.APPLE_API_KEY || '' }}
         with:
           projectPath: app
-          args: ${{ matrix.args }}
+          # tauri.release.conf.json only switches on createUpdaterArtifacts (the .sig files and the updater bundles); ci.yml does not use it.
+          # The path is relative to projectPath (app), where the Tauri CLI runs.
+          args: ${{ matrix.args }} --config src-tauri/tauri.release.conf.json
           releaseId: ${{ needs.create-release.outputs.release_id }}
           tagName: ${{ github.ref_name }}
           releaseName: Siderea Launcher ${{ needs.create-release.outputs.version }}
           releaseBody: ${{ needs.create-release.outputs.notes }}
           releaseDraft: true
           prerelease: ${{ needs.create-release.outputs.prerelease == 'true' }}
-          # Names that say the platform at a glance, e.g. Siderea-Launcher_0.1.0_macOS-universal.dmg.
+          uploadUpdaterJson: true
+          # Names that say the platform at a glance, e.g. Siderea-Launcher_0.1.0_macOS-universal.dmg; latest.json follows them.
           releaseAssetNamePattern: ${{ matrix.asset }}
 
   # SHA256SUMS.txt over every file of the draft, and a last look that nothing is missing.
@@ -246,11 +260,24 @@ jobs:
           ls -l assets
 
       - name: Check that every platform delivered
+        env:
+          VERSION: ${{ needs.create-release.outputs.version }}
         run: |
           missing=""
-          for pattern in '*.dmg' '*-setup.exe' '*.AppImage' '*.deb'; do
+          for pattern in '*.dmg' '*-setup.exe' '*.AppImage' '*.deb' '*.app.tar.gz' '*.app.tar.gz.sig' '*-setup.exe.sig' '*.AppImage.sig'; do
             compgen -G "assets/$pattern" > /dev/null || missing="$missing $pattern"
           done
+          # Three jobs write latest.json one after the other; a lost update shows here as a missing platform. The universal macOS
+          # build fills darwin-aarch64 and darwin-x86_64 with the same bundle (tauri-action).
+          if [ -f assets/latest.json ]; then
+            for platform in darwin-aarch64 darwin-x86_64 windows-x86_64 linux-x86_64; do
+              jq -e --arg p "$platform" '.platforms[$p] | (.url // "") != "" and (.signature // "") != ""' assets/latest.json > /dev/null \
+                || missing="$missing latest.json:$platform"
+            done
+            jq -e --arg v "$VERSION" '.version == $v' assets/latest.json > /dev/null || missing="$missing latest.json:version"
+          else
+            missing="$missing latest.json"
+          fi
           if [ -n "$missing" ]; then
             echo "::error::The draft is incomplete, missing:$missing. Re-run the failed or all build jobs; the draft is reused."
             exit 1

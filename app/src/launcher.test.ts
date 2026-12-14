@@ -40,6 +40,9 @@ function backend(overrides: Partial<Backend> = {}): Backend & { emit: (p: Progre
       return () => {};
     },
     openUrl: async () => {},
+    checkSelfUpdate: async () => null,
+    selfUpdateSupported: async () => true,
+    relaunch: async () => {},
     ...overrides,
     emit: (progress) => handler(progress),
   };

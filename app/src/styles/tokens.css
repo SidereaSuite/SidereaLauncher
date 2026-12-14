@@ -7,4 +7,6 @@
   --shelf-columns: 3; /* app tiles in one row of the shelf */
   --icon-tile: 56px; /* the app icon on a tile */
   --meter-h: 6px; /* height of the progress bar on a tile */
+  --notes-min-h: 48px; /* the notes box of the dialog of a new launcher, at least this tall ... */
+  --notes-max-h: 220px; /* ... and scrolling beyond this */
 }

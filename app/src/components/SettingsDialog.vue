@@ -1,10 +1,12 @@
 <script setup lang="ts">
 import { onMounted, ref } from "vue";
 import { tr } from "../text";
+import type { UpdateNote } from "../selfUpdate";
 import type { Settings } from "../types";
 
-defineProps<{ settings: Settings }>();
-const emit = defineEmits<{ close: []; autoCheck: [value: boolean] }>();
+// `checking` and `note` are the state of the check for a new launcher (selfUpdate.ts); this dialog only shows them.
+defineProps<{ settings: Settings; checking: boolean; note: UpdateNote | null }>();
+const emit = defineEmits<{ close: []; autoCheck: [value: boolean]; checkLauncher: [] }>();
 
 const version = __APP_VERSION__;
 const close = ref<HTMLButtonElement | null>(null);
@@ -33,6 +35,14 @@ function onAutoCheck(event: Event): void {
           <dd class="mono muted">{{ version }}</dd>
         </div>
       </dl>
+      <div class="line">
+        <button type="button" class="btn" :disabled="checking" @click="emit('checkLauncher')">
+          {{ checking ? tr("settings.checkingLauncher") : tr("settings.checkLauncher") }}
+        </button>
+        <span v-if="note" class="note" :class="{ failed: note === 'failed' }" role="status">
+          {{ note === "failed" ? tr("settings.launcherCheckFailed") : tr("settings.launcherUpToDate") }}
+        </span>
+      </div>
       <p class="muted">{{ tr("settings.licence") }}</p>
       <div class="actions">
         <button ref="close" type="button" class="btn" @click="emit('close')">{{ tr("action.close") }}</button>
@@ -47,6 +57,13 @@ function onAutoCheck(event: Event): void {
   align-items: center;
   gap: var(--s-8);
   min-height: var(--h-row);
+}
+.note {
+  font-size: var(--fs-s);
+  color: var(--muted);
+}
+.note.failed {
+  color: var(--danger);
 }
 .facts {
   display: flex;

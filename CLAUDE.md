@@ -11,11 +11,12 @@ Bundle-ID `de.kuhlmay.siderea.launcher`.
 ## Status
 
 **Version 0.1.0 ist gebaut, vor dem ersten Release** (Stand 2026-12-14): Katalog, Feed-Auswertung, Signaturprüfung, Installieren,
-Aktualisieren, Öffnen und Entfernen für macOS, Windows und Linux, das Fenster „Regal“ mit Demo-Backend. Nur auf **macOS**
+Aktualisieren, Öffnen und Entfernen für macOS, Windows und Linux, das Fenster „Regal“ mit Demo-Backend, die Selbstaktualisierung des
+Launchers über GitHub Releases. Nur auf **macOS**
 gebaut und getestet; Windows und Linux sind nur über Fakes im Test und über CI geprüft. Die Release-Pipeline ist vorbereitet,
 aber noch nicht gelaufen. Angezeigt werden vorerst **Siderea Show** und **Siderea Planets**; Stack und Search stehen mit
-`"hidden": true` im Katalog und werden nie gezeichnet. Die **Selbstaktualisierung des Launchers** ist noch nicht angeschlossen
-(sie braucht einen Schlüssel, den nur Philipp anlegen kann): `docs/release.md`, „Offen“.
+`"hidden": true` im Katalog und werden nie gezeichnet. Die **Selbstaktualisierung des Launchers** ist wie bei Siderea Show angeschlossen
+(`tauri-plugin-updater`, Schlüssel und Secrets in `docs/release.md`, „Selbstaktualisierung“); sie ist noch nie gegen ein echtes Release gelaufen.
 
 Verbindlich sind:
 
@@ -64,8 +65,9 @@ nennt den Commit im Kopf), `app/src/styles/tokens.css` importiert sie.
 ```
 catalog.json    die festen Angaben je App (id, Name, Texte, Plattformen, hidden, Feed, Schlüssel, Kennungen) — in die App einkompiliert
 crates/core/    launcher-core: Katalog, Feed, Version, Signatur, Download, Installieren/Erkennen/Entfernen je System — GUI-frei
-app/            Tauri-App: app/src = Vue-Frontend, app/src-tauri = dünne Rust-Shell (Commands und Fortschritts-Ereignisse)
-docs/           design.md (Fenster), ipc.md (Schnittstelle), release.md (Ablauf, Secrets, Offenes), design/ (Tokens, Icon)
+app/            Tauri-App: app/src = Vue-Frontend (selfUpdate.ts = Ablauf der Selbstaktualisierung), app/src-tauri = dünne Rust-Shell
+                (Commands, Fortschritts-Ereignisse, Updater- und Process-Plugin, `update_commands.rs`)
+docs/           design.md (Fenster), ipc.md (Schnittstelle), release.md (Ablauf, Secrets, Selbstaktualisierung, Offenes), design/ (Tokens, Icon)
 scripts/        make-icons.sh, changelog-section.sh
 .github/        ci.yml, release.yml
 ```
@@ -77,13 +79,16 @@ scripts/        make-icons.sh, changelog-section.sh
   zum Ausprobieren gilt die Sandbox (oben). Ein Test, der aus dem Netz lädt, ist `#[ignore]`.
 - **Nie eine Datei installieren, deren Signatur nicht passt.** Prüfung wie beim Tauri-Updater (`minisign-verify`, Schlüssel aus
   `catalog.json`); die Prüfung steht zwischen Download und Installieren, es gibt keinen Weg daran vorbei.
+- **Der private Updater-Schlüssel gehört nie ins Repo und nie in eine Ausgabe.** Der Launcher aktualisiert sich selbst; was er annimmt, bestimmt
+  allein `plugins.updater.pubkey` in `tauri.conf.json` (ein Test hält die Schlüssel-ID fest). Ein Austausch macht jeden installierten Launcher taub.
 - **Nichts Laufendes anfassen:** eine laufende App wird weder aktualisiert noch entfernt; das Fenster sagt, dass sie beendet werden soll.
 - Entfernen heißt Papierkorb (macOS, Linux) bzw. das Deinstallationsprogramm der App (Windows), nie `rm`.
 - `catalog.json` wird nie zur Laufzeit geladen (es trägt die Schlüssel). Was sich mit einer Version ändert (Version, Notizen,
   Adressen, Signaturen, Datum), kommt aus dem `latest.json` der jeweiligen App.
 - Oberfläche nur mit Tokens aus `docs/design/tokens.css` und den Bausteinen aus `app/src/styles/base.css`; kein Wert wird
   ausgeschrieben (`pnpm check:literals` meldet 0). Eigene Maße des Layouts stehen in `app/src/styles/tokens.css`.
-- Release-Notizen sind fremder Inhalt: nur über `app/src/logic/markdown.ts` (Blöcke, nie HTML), Links nur `https://`.
+- Release-Notizen sind fremder Inhalt: nur über `app/src/logic/markdown.ts` (Blöcke, nie HTML), Links nur `https://`; gezeichnet von
+  `NotesBody.vue`, für Apps wie für das Update des Launchers.
 - Zu jedem neuen Verhalten ein Test, der vorher rot war (Assertion, nicht Import-Fehler).
 - `clippy` ohne Warnungen, `cargo fmt`; kein `unsafe`; Code und Kommentare auf Englisch, Doku in `docs/` und diese Datei auf Deutsch.
 - Nur Texte des Wörterbuchs `i18n.ts` zeigen: jeder Schlüssel in beiden Sprachen, nüchtern, ohne Ausrufezeichen.
@@ -94,6 +99,6 @@ scripts/        make-icons.sh, changelog-section.sh
 
 ## Repo, Tickets und Commits
 
-- GitHub: `github.com/SidereaSuite/SidereaLauncher`, **öffentlich** (noch nicht angelegt). Pushen und Taggen nur nach Philipps OK.
+- GitHub: `github.com/SidereaSuite/SidereaLauncher`, **öffentlich**. Pushen und Taggen nur nach Philipps OK.
 - Kein Jira-Projekt verknüpft; Commits ohne Ticket-Key: `[TYPE] Message in English` mit `[FEATURE]`, `[TASK]`, `[BUGFIX]`.
 - Commits, Tags und Pull Requests tragen keine Claude-Zeile (kein `Co-Authored-By`, kein „Generated with Claude Code“).

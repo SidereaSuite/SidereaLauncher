@@ -24,6 +24,12 @@
       "devCsp": "default-src 'self' http://localhost:1440; script-src 'self' 'unsafe-inline' http://localhost:1440; style-src 'self' 'unsafe-inline' http://localhost:1440; img-src 'self' data: http://localhost:1440; connect-src ipc: http://ipc.localhost ws://localhost:1440 http://localhost:1440"
     }
   },
+  "plugins": {
+    "updater": {
+      "endpoints": ["https://github.com/SidereaSuite/SidereaLauncher/releases/latest/download/latest.json"],
+      "pubkey": "dW50cnVzdGVkIGNvbW1lbnQ6IG1pbmlzaWduIHB1YmxpYyBrZXk6IDhFQkVDREQ4NDQwQUY3QUQKUldTdDl3cEUyTTIramxUenF4VWJxNVJOSVBqcXRHRi9LVCszQmRMN1R1dWRZcUVMVWVXMDJ1YXMK"
+    }
+  },
   "bundle": {
     "active": true,
     "targets": "all",

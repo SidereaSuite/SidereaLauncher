@@ -81,6 +81,19 @@ export interface Settings {
   lastChecked: number | null;
 }
 
+/** A new version of the launcher itself, as the updater plugin found it, with the two steps that fetch and install it. */
+export interface UpdateOffer {
+  version: string;
+  /** The release notes as the release has them (`### English` and `### Deutsch` sections); empty when there are none. */
+  notes: string;
+  /** Downloads the update and checks its signature; `onProgress` gets the share done (0..1), or null while the size is not known. */
+  download(onProgress: (fraction: number | null) => void): Promise<void>;
+  /** Installs what was downloaded. On Windows this ends the app, so it comes last before `relaunch`. */
+  install(): Promise<void>;
+  /** Lets go of what the plugin holds for this update; called when the dialog closes without installing. */
+  close(): Promise<void> | void;
+}
+
 /** Everything the window asks of the shell. `api.ts` has the real one and the demo one. */
 export interface Backend {
   listApps(): Promise<AppInfo[]>;
@@ -94,4 +107,10 @@ export interface Backend {
   /** Hears the progress of installations; returns the function that stops listening. */
   onProgress(handler: (progress: Progress) => void): Promise<() => void>;
   openUrl(url: string): Promise<void>;
+  /** Asks the release feed of the launcher; null when this version is the newest. Rejects when the feed cannot be reached. */
+  checkSelfUpdate(): Promise<UpdateOffer | null>;
+  /** Whether this installation can replace itself (false for a Linux `.deb` and for a development build). */
+  selfUpdateSupported(): Promise<boolean>;
+  /** Starts the launcher again, after an update. */
+  relaunch(): Promise<void>;
 }

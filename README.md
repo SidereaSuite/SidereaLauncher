@@ -10,6 +10,8 @@ and which have an update, and it installs, updates, opens and removes them.
   the launcher's own state (and `dpkg` for a `.deb`) on Linux.
 - Never touches a running app: it asks you to quit it first. Removing an app moves it to the Trash (macOS, Linux) or runs
   its uninstaller (Windows).
+- Updates itself over GitHub Releases, the way Siderea Show does: it looks for a new launcher at start (at most once a day) and on demand in
+  the settings, and the update is checked against the launcher's own minisign key. A Linux `.deb` is updated by the package manager.
 - German and English, following the system language; dark and light, following the system appearance.
 
 Built with Rust and [Tauri 2](https://tauri.app), the window with Vue 3 and TypeScript. It uses the shared design **Carbon**

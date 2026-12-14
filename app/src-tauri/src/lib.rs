@@ -2,6 +2,8 @@
 //! arguments, runs the engine on a worker thread (installing blocks for minutes) and hands the result back. Names and shapes are the
 //! contract with the Vue frontend (`app/src/api.ts`), documented in `docs/ipc.md`.
 
+mod update_commands;
+
 use std::path::PathBuf;
 use std::sync::Arc;
 
@@ -99,7 +101,13 @@ pub fn run() {
         config(),
         Services::system(),
     ));
-    tauri::Builder::default()
+    let builder = tauri::Builder::default();
+    // The updater checks GitHub Releases and installs a new launcher; the process plugin restarts it afterwards.
+    #[cfg(desktop)]
+    let builder = builder
+        .plugin(tauri_plugin_updater::Builder::new().build())
+        .plugin(tauri_plugin_process::init());
+    builder
         .plugin(tauri_plugin_opener::init())
         .manage(AppState { engine })
         .invoke_handler(tauri::generate_handler![
@@ -111,6 +119,7 @@ pub fn run() {
             uninstall_app,
             get_settings,
             set_auto_check,
+            update_commands::update_install_supported,
         ])
         .run(tauri::generate_context!())
         .expect("error while running Siderea Launcher");

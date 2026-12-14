@@ -59,3 +59,17 @@ describe("the dictionaries", () => {
     }
   });
 });
+
+describe("the texts of the launcher update", () => {
+  it("name the new version and the one in use, in both languages", () => {
+    expect(t("en", "update.title", { version: "0.2.0" })).toBe("Siderea Launcher 0.2.0 is available");
+    expect(t("de", "update.title", { version: "0.2.0" })).toBe("Siderea Launcher 0.2.0 ist verfügbar");
+    expect(t("en", "update.current", { version: "0.1.0" })).toBe("You have version 0.1.0.");
+    expect(t("de", "update.current", { version: "0.1.0" })).toBe("Du hast Version 0.1.0.");
+  });
+
+  it("have the three answers of the dialog", () => {
+    expect([t("en", "update.install"), t("en", "update.later"), t("en", "update.skip")]).toEqual(["Install and restart", "Later", "Skip this version"]);
+    expect([t("de", "update.install"), t("de", "update.later"), t("de", "update.skip")]).toEqual(["Installieren und neu starten", "Später", "Version überspringen"]);
+  });
+});
