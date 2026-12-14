@@ -1,0 +1,11 @@
+name: Feature request
+description: An idea for the launcher.
+labels: ["enhancement"]
+body:
+  - type: textarea
+    id: idea
+    attributes:
+      label: The idea
+      description: What would you like the launcher to do, and what do you do today instead?
+    validations:
+      required: true

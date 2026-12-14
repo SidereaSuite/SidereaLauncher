@@ -1,0 +1,32 @@
+name: Bug report
+description: Something does not work as it should.
+labels: ["bug"]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened
+      description: What you did, what you expected and what you saw. The text of an error under a tile helps.
+    validations:
+      required: true
+  - type: input
+    id: system
+    attributes:
+      label: System
+      description: For example macOS 15.2, Windows 11 24H2, Ubuntu 24.04.
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Launcher version
+      description: Shown under Settings, for example `0.1.0`.
+      placeholder: "0.1.0"
+    validations:
+      required: true
+  - type: input
+    id: app
+    attributes:
+      label: Which app
+      description: The app the problem is about, and its version if you know it.
+      placeholder: "Siderea Show 1.1.0"
