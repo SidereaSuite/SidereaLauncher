@@ -6,9 +6,11 @@ Ein Tag `v<version>` baut Siderea Launcher für macOS, Windows und Linux, signie
 Plattformen und nur Tags `v<version>`. Die Pipeline ist die von Siderea Show, **einschließlich des Updaters**: der Launcher aktualisiert
 sich über GitHub Releases selbst (Abschnitt „Selbstaktualisierung“).
 
-**Stand (2026-12-14): die Release-Pipeline ist noch nie gelaufen.** Das Repository `SidereaSuite/SidereaLauncher` existiert auf GitHub und ist
-öffentlich; es ist noch kein Tag gepusht und kein Release angelegt. `release.yml` und `ci.yml` sind mit `actionlint` und durch Lesen geprüft,
-der Mac-Debug-Bau lokal (Updater-Dateien und `latest.json` entstehen nur im Release-Lauf, nie lokal). Windows und Linux sind noch nie gebaut worden, nicht einmal lokal.
+**Stand (2026-12-14): die Release-Pipeline ist einmal gelaufen, für `v0.1.0`.** Alle drei Systeme bauten, der Entwurf war vollständig
+(`latest.json`, `SHA256SUMS.txt`, `.dmg`, `.app.tar.gz`, Setup, AppImage, `.deb`, die `.sig`-Dateien). Geprüft auf einem Mac: Prüfsummen von
+`.dmg` und `.app.tar.gz` stimmen, die App im Archiv ist universal, mit Developer ID signiert, notarisiert und geheftet. Das `.dmg` selbst ist
+signiert, aber nicht notarisiert, wie bei Siderea Planets. Installer, AppImage und `.deb` wurden noch auf keinem Windows- oder Linux-Rechner gestartet,
+und die Selbstaktualisierung ist noch nie gegen einen zweiten Release gelaufen.
 
 ## Was ein Release liefert
 
