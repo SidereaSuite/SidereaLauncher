@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="1024" height="1024">
+  <!-- Siderea Launcher app icon: own artwork. Dark rounded square (Carbon), the four-pointed star of the suite in orange with four
+       cream dots around it, one for each app of the suite. Colours: accent #F0963C and knob #FBE7CF from docs/design/tokens.css.
+       Render with scripts/make-icons.sh. -->
+  <rect x="100" y="100" width="824" height="824" rx="185" fill="#1d1b19"/>
+  <path d="M512 230Q512 512 794 512Q512 512 512 794Q512 512 230 512Q512 512 512 230Z" fill="#F0963C"/>
+  <circle cx="512" cy="512" r="34" fill="#FBE7CF"/>
+  <circle cx="316" cy="316" r="40" fill="#FBE7CF"/>
+  <circle cx="708" cy="316" r="40" fill="#FBE7CF"/>
+  <circle cx="316" cy="708" r="40" fill="#FBE7CF"/>
+  <circle cx="708" cy="708" r="40" fill="#FBE7CF"/>
+</svg>
