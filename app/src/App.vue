@@ -4,6 +4,8 @@ import { api, inTauri, scenario } from "./api";
 import { demoStartupInstalls, demoStartupSelfCheck } from "./demo";
 import { createLauncher } from "./launcher";
 import { errorMessage } from "./logic/errors";
+import { loadNotice } from "./licences";
+import type { Notice } from "./logic/licenses";
 import { appsForThisSystem, countApps, filterApps, type Filter } from "./logic/filter";
 import { browserStorage, createSelfUpdate, memoryStorage, startupCheckDelay } from "./selfUpdate";
 import { statusParts, summaryLine } from "./logic/summary";
@@ -14,6 +16,7 @@ import AppTile from "./components/AppTile.vue";
 import ConfirmDialog from "./components/ConfirmDialog.vue";
 import NotesDialog from "./components/NotesDialog.vue";
 import SelfUpdateDialog from "./components/SelfUpdateDialog.vue";
+import LicencesDialog from "./components/LicencesDialog.vue";
 import SettingsDialog from "./components/SettingsDialog.vue";
 import StatusBar from "./components/StatusBar.vue";
 import Toolbar from "./components/Toolbar.vue";
@@ -28,6 +31,9 @@ const selfUpdate = createSelfUpdate({
 });
 const filter = ref<Filter>("all");
 const showSettings = ref(false);
+// The licence notice replaces the settings window while it is open; null = this build has none (loadNotice).
+const showLicences = ref(false);
+const notice = ref<Notice | null>(null);
 const notesFor = ref<AppInfo | null>(null);
 const confirmUninstall = ref<AppInfo | null>(null);
 
@@ -82,6 +88,12 @@ function onUninstall(): void {
 async function onCheckLauncher(): Promise<void> {
   await selfUpdate.checkNow();
   if (selfUpdate.state.update) showSettings.value = false;
+}
+
+async function openLicences(): Promise<void> {
+  notice.value = await loadNotice();
+  showSettings.value = false;
+  showLicences.value = true;
 }
 
 function closeSettings(): void {
@@ -146,7 +158,9 @@ onUnmounted(() => {
       @close="closeSettings"
       @auto-check="launcher.setAutoCheck($event)"
       @check-launcher="onCheckLauncher"
+      @licences="openLicences"
     />
+    <LicencesDialog v-if="showLicences" :notice="notice" @close="showLicences = false" />
     <SelfUpdateDialog v-if="selfUpdate.state.update" :flow="selfUpdate" :busy="appsBusy" />
   </div>
 </template>

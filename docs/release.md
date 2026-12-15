@@ -121,6 +121,15 @@ cd app && pnpm tauri build --debug --bundles app   # dasselbe als Debug-Bau: tar
 
 Beide bauen **ohne** Updater-Dateien (kein `--config src-tauri/tauri.release.conf.json`, kein privater Schlüssel nötig).
 
+## Lizenzhinweis
+
+Der Hinweis auf die Lizenzen der Abhängigkeiten (GPL-3.0-or-later verlangt ihn) entsteht bei jedem Bau: `pnpm gen:licenses`
+(`app/scripts/gen-licenses.ts`) liest die Rust-Crates mit `cargo about` (`about.toml`) und die npm-Pakete mit `pnpm licenses list --prod`
+samt Lizenzdatei und schreibt `app/src/generated/licenses.json`. Die Datei ist nicht eingecheckt; `beforeBuildCommand` in `tauri.conf.json`
+erzeugt sie vor `pnpm build`, CI und Release installieren dafür `cargo-about` (festgelegte Version). Der Launcher zeigt sie unter
+Einstellungen → Lizenzhinweise. Lokal braucht `pnpm tauri build` `cargo install --locked cargo-about`; `pnpm dev` und die Tests laufen auch
+ohne die Datei. Eine neue Lizenz kommt in `deny.toml` **und** `about.toml`.
+
 ## Offen
 
 - **Die Selbstaktualisierung ist noch nie gegen ein echtes Release gelaufen**: weder die Signatur der Updater-Dateien noch `latest.json` noch der Ersatz
@@ -128,6 +137,5 @@ Beide bauen **ohne** Updater-Dateien (kein `--config src-tauri/tauri.release.con
 - **Windows und Linux** sind nur mit Fakes getestet. Vor dem ersten Release: eine Installation, ein Update und ein Entfernen je System von
   Hand, mit `SIDEREA_LAUNCHER_SANDBOX` wo es geht. Das stille Verhalten des NSIS-Installers (`/S`, `_?=`-Deinstallation) ist nicht erprobt.
 - **Windows-Signatur** fehlt (SmartScreen).
-- **Lizenzhinweis der Abhängigkeiten** (`cargo about`, `about.toml` liegt bereit) wird noch nicht erzeugt oder angezeigt.
 - Der Katalog nennt für Siderea Stack einen geratenen Windows-Exe-Namen (`Siderea Stack.exe`); Stack wird bis dahin nur als „Demnächst“ gezeigt (`"comingSoon": true`, ohne Feed und Schlüssel); mit dem ersten Stack-Release bekommt der Eintrag
 Feed und Schlüssel, und `comingSoon` fällt weg.

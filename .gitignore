@@ -15,3 +15,6 @@ app/src-tauri/gen/
 
 # Local implementation plans (written by the planning tools, not part of the project)
 /docs/superpowers/plans/
+
+# Third-party licence notice, made again for every build (app/scripts/gen-licenses.ts)
+/app/src/generated/

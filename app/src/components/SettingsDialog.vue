@@ -6,7 +6,7 @@ import type { Settings } from "../types";
 
 // `checking` and `note` are the state of the check for a new launcher (selfUpdate.ts); this dialog only shows them.
 defineProps<{ settings: Settings; checking: boolean; note: UpdateNote | null }>();
-const emit = defineEmits<{ close: []; autoCheck: [value: boolean]; checkLauncher: [] }>();
+const emit = defineEmits<{ close: []; autoCheck: [value: boolean]; checkLauncher: []; licences: [] }>();
 
 const version = __APP_VERSION__;
 const close = ref<HTMLButtonElement | null>(null);
@@ -45,6 +45,7 @@ function onAutoCheck(event: Event): void {
       </div>
       <p class="muted">{{ tr("settings.licence") }}</p>
       <div class="actions">
+        <button type="button" class="btn ghost" @click="emit('licences')">{{ tr("settings.licences") }}</button>
         <button ref="close" type="button" class="btn" @click="emit('close')">{{ tr("action.close") }}</button>
       </div>
     </section>

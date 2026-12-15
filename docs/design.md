@@ -64,7 +64,9 @@ installiert ist, und nie als Update. Wie jede App erscheint sie nur auf Systemen
   werden nie als HTML gezeichnet (`app/src/logic/markdown.ts`); Links gehen nur mit `https://` und öffnen im Browser.
 - **Einstellungen:** Prüfung beim Start (Schalter; er gilt für die Apps **und** den Launcher selbst), Installationsordner (macOS, nur Anzeige),
   Version des Launchers mit der Schaltfläche **Nach Launcher-Updates suchen** (daneben die Antwort: „Siderea Launcher ist aktuell.“ oder dass keine
-  Versionsangaben geholt werden konnten), Lizenzhinweis.
+  Versionsangaben geholt werden konnten), Satz zur GPL und der Knopf **Lizenzhinweise anzeigen**. Er öffnet an Stelle der Einstellungen einen Dialog
+  mit den Lizenzen der Abhängigkeiten (Rust und npm), je Lizenztext ein aufklappbarer Eintrag mit den Paketen darunter; der Text steht als Text da, nie als Markup.
+  Eine Entwicklungsversion ohne erzeugte Datei sagt, dass sie keinen Hinweis enthält.
 - **Neuer Launcher** (`SelfUpdateDialog.vue`): beim Start (nach etwa fünf Sekunden, höchstens einmal am Tag, nur mit dem Schalter oben) und auf Knopfdruck
   sucht der Launcher eine neue Version seiner selbst. Gibt es eine, öffnet sich ein Dialog mit der Version, der eigenen Version und den Versionshinweisen
   im Abschnitt der Fenstersprache (dieselbe Darstellung wie „Was ist neu“, nie HTML, `NotesBody.vue`), dazu **Version überspringen**, **Später** und die

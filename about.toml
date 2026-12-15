@@ -1,5 +1,5 @@
 # cargo-about configuration: the licence texts of the Rust dependencies, for a third-party notice.
-# The notice is not part of the launcher yet (docs/release.md, open points). The accepted list is the `allow` list of deny.toml,
+# The notice is made by `pnpm gen:licenses` and shown in the settings window (docs/release.md, Lizenzhinweis). The accepted list is the `allow` list of deny.toml,
 # entry for entry: a licence is added to both or to neither.
 
 accepted = [

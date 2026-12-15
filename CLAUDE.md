@@ -50,6 +50,7 @@ cd app && pnpm build                         # Frontend bauen (vue-tsc + vite)
 cd app && pnpm test                          # Frontend-Tests (vitest)
 cd app && pnpm check:literals                # Carbon-Prüfung: darf nichts melden (braucht ../SidereaDesign)
 cd app && pnpm sync:design                   # docs/design/tokens.css aus SidereaDesign neu schreiben
+cd app && pnpm gen:licenses                  # Lizenzhinweis (app/src/generated/, nicht eingecheckt; braucht cargo-about)
 scripts/make-icons.sh                        # Icon-Satz aus docs/design/icon/icon.svg
 actionlint                                   # Workflows prüfen
 ```
