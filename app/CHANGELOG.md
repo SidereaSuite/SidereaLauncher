@@ -2,6 +2,18 @@
 
 ## Unreleased
 
+### English
+
+- **Settings now has a gear with its name.** The symbol was hard to tell from a sun; the button now reads “Settings” next to a clearer gear.
+- **Licence notices.** Settings → “Show licence notices” lists the third-party packages in the launcher (Rust and npm) with their licence texts.
+- **Siderea Search is shown as “iPhone only.”** The tile appears on every system, says that the app is in development and comes to the iPhone first; the App Store link will follow.
+
+### Deutsch
+
+- **Die Einstellungen haben ein Zahnrad mit Namen.** Das Symbol war kaum von einer Sonne zu unterscheiden; der Knopf heißt jetzt „Einstellungen“ neben einem deutlicheren Zahnrad.
+- **Lizenzhinweise.** Unter Einstellungen → „Lizenzhinweise anzeigen“ stehen die Pakete von Drittanbietern im Launcher (Rust und npm) mit ihren Lizenztexten.
+- **Siderea Search wird als „Nur für iPhone“ gezeigt.** Die Kachel erscheint auf jedem System, sagt, dass die App in Arbeit ist und zuerst für das iPhone kommt; der Link zum App Store folgt.
+
 ## 0.2.0 — 2026-12-14
 
 ### English

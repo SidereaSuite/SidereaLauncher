@@ -63,6 +63,7 @@ const en = {
 
   "hint.systemPackage": "Updates come through the package manager.",
   "hint.comingSoon": "{name} is in development and will come to the launcher soon.",
+  "hint.iphoneSoon": "{name} is in development and comes to the iPhone first. The App Store link will follow.",
 
   "action.install": "Install",
   "action.update": "Update",
@@ -189,6 +190,7 @@ const de: Record<Key, string> = {
 
   "hint.systemPackage": "Updates kommen über die Paketverwaltung.",
   "hint.comingSoon": "{name} ist in Arbeit und kommt bald in den Launcher.",
+  "hint.iphoneSoon": "{name} ist in Arbeit und kommt zuerst für das iPhone. Der Link zum App Store folgt.",
 
   "action.install": "Installieren",
   "action.update": "Aktualisieren",

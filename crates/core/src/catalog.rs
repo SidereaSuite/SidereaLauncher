@@ -133,25 +133,26 @@ mod tests {
     use super::{AppKind, Catalog};
 
     #[test]
-    fn the_embedded_catalogue_is_valid_and_shows_show_planets_and_stack() {
+    fn the_embedded_catalogue_is_valid_and_shows_show_planets_stack_and_search() {
         let catalog = Catalog::embedded();
         let visible: Vec<&str> = catalog.visible().map(|app| app.id.as_str()).collect();
-        assert_eq!(visible, ["show", "planets", "stack"]);
+        assert_eq!(visible, ["show", "planets", "stack", "search"]);
     }
 
     #[test]
-    fn stack_is_shown_as_coming_soon_and_search_is_prepared_but_hidden() {
+    fn stack_and_search_are_shown_as_coming_soon() {
         let catalog = Catalog::embedded();
         let stack = catalog.find("stack").expect("stack is in the catalogue");
         assert!(!stack.hidden && stack.coming_soon);
         assert!(stack.feed.is_none() && stack.pubkey.is_none());
         let search = catalog.find("search").expect("search is in the catalogue");
-        assert!(search.hidden && !search.coming_soon);
+        assert!(!search.hidden && search.coming_soon);
+        assert!(search.feed.is_none() && search.pubkey.is_none());
         assert_eq!(search.kind, AppKind::Ios);
     }
 
     #[test]
-    fn only_stack_is_coming_soon() {
+    fn only_stack_and_search_are_coming_soon() {
         let catalog = Catalog::embedded();
         let soon: Vec<&str> = catalog
             .apps
@@ -159,7 +160,7 @@ mod tests {
             .filter(|app| app.coming_soon)
             .map(|app| app.id.as_str())
             .collect();
-        assert_eq!(soon, ["stack"]);
+        assert_eq!(soon, ["stack", "search"]);
     }
 
     #[test]

@@ -6,9 +6,10 @@ export type Filter = "all" | "installed" | "updates";
 
 export const FILTERS: readonly Filter[] = ["all", "installed", "updates"];
 
-// A system has its own installer, so the shelf only lists what runs on this one.
+// A system has its own installer, so the shelf only lists what runs on this one. An iPhone app is listed on every system: its tile
+// says "only for iPhone" (and, while it is not out, that it is coming), so nobody looks for it in vain.
 export function appsForThisSystem(apps: readonly AppInfo[]): AppInfo[] {
-  return apps.filter((app) => app.supportedHere);
+  return apps.filter((app) => app.supportedHere || app.kind === "ios");
 }
 
 // An app that is coming soon has no release, so it never counts as an update.

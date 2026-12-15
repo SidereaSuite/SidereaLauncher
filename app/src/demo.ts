@@ -86,11 +86,13 @@ function fixtures(scenario: Scenario): AppInfo[] {
       available: null,
       checkError: { code: "network", detail: "demo" },
     }),
-    app("demo-phone", "Siderea Search", "Find objects in the night sky.", "Objekte am Nachthimmel finden.", {
+    // An iPhone app that is not out yet, as in the catalogue: listed on every system, with no feed.
+    app("search", "Siderea Search", "Find objects in the night sky.", "Objekte am Nachthimmel finden.", {
       kind: "ios",
       platforms: ["iphone"],
       supportedHere: false,
       available: null,
+      comingSoon: true,
     }),
   ];
 }

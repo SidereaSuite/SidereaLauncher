@@ -42,7 +42,7 @@ Der Zustand steht nie nur in Farbe, immer als Symbol **und** Wort:
 | Als Paket installiert (Linux, `.deb`) | Paket, gedämpft; Hinweis „Updates kommen über die Paketverwaltung“ | Öffnen |
 | Demnächst (`comingSoon`) | Uhr, gedämpft; Hinweis „<App> ist in Arbeit und kommt bald in den Launcher.“ | Öffnen, nur wenn installiert |
 | Kein Build für dieses System | Sperre, gedämpft | — |
-| Nur für iPhone / nicht für dieses System | Telefon bzw. Sperre | — |
+| Nur für iPhone / nicht für dieses System | Telefon bzw. Sperre; eine iPhone-App steht auf jedem System im Regal, solange sie `comingSoon` ist mit dem Hinweis „<App> ist in Arbeit und kommt zuerst für das iPhone. Der Link zum App Store folgt.“ | — |
 
 Nur **eine** primäre Schaltfläche je Kachel (das Update). Installieren ist eine normale Schaltfläche.
 

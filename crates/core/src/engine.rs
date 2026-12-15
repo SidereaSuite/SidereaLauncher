@@ -1073,19 +1073,24 @@ mod tests {
     }
 
     #[test]
-    fn stack_is_listed_as_coming_soon_and_the_other_apps_are_not() {
+    fn stack_and_search_are_listed_as_coming_soon_and_the_other_apps_are_not() {
         let w = mac_world("1.1.0");
         let apps = w.engine.apps();
         let ids: Vec<&str> = apps.iter().map(|a| a.id.as_str()).collect();
-        assert_eq!(ids, ["show", "planets", "stack"]);
+        assert_eq!(ids, ["show", "planets", "stack", "search"]);
         let soon: Vec<&str> = apps
             .iter()
             .filter(|a| a.coming_soon)
             .map(|a| a.id.as_str())
             .collect();
-        assert_eq!(soon, ["stack"]);
+        assert_eq!(soon, ["stack", "search"]);
         let stack = apps.iter().find(|a| a.id == "stack").unwrap();
         assert!(stack.supported_here && stack.available.is_none() && stack.check_error.is_none());
+        // An iPhone app is listed on every system, but this one cannot install or check it.
+        let search = apps.iter().find(|a| a.id == "search").unwrap();
+        assert!(
+            !search.supported_here && search.available.is_none() && search.check_error.is_none()
+        );
     }
 
     #[test]

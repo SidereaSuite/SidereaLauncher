@@ -97,6 +97,7 @@ const description = computed(() => props.app.description[lang]);
     <p v-if="message" class="note">{{ message }}</p>
     <p v-else-if="tile.kind === 'systemPackage'" class="note muted">{{ tr("hint.systemPackage") }}</p>
     <p v-else-if="tile.kind === 'comingSoon'" class="note muted">{{ tr("hint.comingSoon", { name: app.name }) }}</p>
+    <p v-else-if="tile.kind === 'iphoneOnly' && app.comingSoon" class="note muted">{{ tr("hint.iphoneSoon", { name: app.name }) }}</p>
 
     <dl v-if="showInstalledRow" class="rows">
       <div class="row">

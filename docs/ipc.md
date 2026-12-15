@@ -27,6 +27,10 @@ und keinen Schlüssel hat (Siderea Stack, seit 0.2.0). Sie wird nie gegen einen 
 Ein Eintrag, der gezeigt wird (nicht `hidden`), braucht Feed und Schlüssel, außer er ist `comingSoon`. Ein Launcher 0.1.0 kennt Stack nicht, weil
 der Katalog in die App einkompiliert ist und nie zur Laufzeit geladen wird.
 
+Eine iPhone-App (`"kind": "ios"`, Siderea Search) ist ebenfalls `comingSoon`, bis es sie im App Store gibt. `supportedHere` ist auf jedem System `false`; das Fenster
+listet sie trotzdem auf jedem System (`appsForThisSystem`), mit der Kachel „Nur für iPhone“ und einem Hinweis, dass der Link zum App Store folgt. Der
+Katalog hat dafür `storeUrl` vorgesehen; der Link und der Knopf dazu kommen mit dem Store-Eintrag.
+
 **Fehler** kommen als Objekt `{ code, detail }` (`ErrorDto`). `code` ist einer von `network`, `feed`, `noBuild`, `signature`, `running`,
 `cancelled`, `permissionDenied`, `install`, `notInstalled`, `systemPackage`, `unknownApp`, `busy`, `io`, `unsupported`; das Fenster macht daraus
 einen Satz (`app/src/logic/errors.ts`), `detail` ist der technische Text für einen Fehlerbericht.

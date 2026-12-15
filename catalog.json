@@ -90,7 +90,7 @@
     {
       "id": "search",
       "name": "Siderea Search",
-      "hidden": true,
+      "comingSoon": true,
       "description": {
         "en": "Find objects in the night sky, with red light for the night.",
         "de": "Objekte am Nachthimmel finden, mit Rotlicht für die Nacht."

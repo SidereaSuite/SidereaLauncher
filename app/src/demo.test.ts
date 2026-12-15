@@ -54,13 +54,13 @@ describe("the demo scenarios", () => {
     expect(deriveTile(stack!, undefined).actions).toEqual([]);
   });
 
-  it("no other scenario shows an app that is coming soon, and only Stack is in the all scenario", async () => {
+  it("no other scenario shows an app that is coming soon, and only Stack and Search are in the all scenario", async () => {
     for (const scenario of ["default", "fresh", "update", "update-deb"] as const) {
       const apps = await createDemoBackend(scenario).listApps();
       expect(apps.filter((app) => app.comingSoon), scenario).toEqual([]);
     }
     const all = await createDemoBackend("all").listApps();
-    expect(all.filter((app) => app.comingSoon).map((app) => app.id)).toEqual(["stack"]);
+    expect(all.filter((app) => app.comingSoon).map((app) => app.id)).toEqual(["stack", "search"]);
   });
 
   it("installs by itself only in the all scenario", () => {

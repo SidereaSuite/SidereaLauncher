@@ -28,6 +28,11 @@ describe("appsForThisSystem", () => {
     const elsewhere = { ...app("phone", false, false), supportedHere: false };
     expect(appsForThisSystem([...apps, elsewhere]).map((a) => a.id)).toEqual(["a", "b", "c"]);
   });
+
+  it("keeps an iPhone app on every system: its tile says that it is for the iPhone only", () => {
+    const phone = { ...app("search", false, false, true), kind: "ios" as const, platforms: ["iphone" as const], supportedHere: false };
+    expect(appsForThisSystem([...apps, phone]).map((a) => a.id)).toEqual(["a", "b", "c", "search"]);
+  });
 });
 
 describe("filterApps", () => {
