@@ -16,7 +16,7 @@ Das freigegebene Bild ist das **Regal**: ein Regal aus Kacheln, eine je App.
 ## Aufbau (von oben nach unten)
 
 1. **Werkzeugleiste** (`Toolbar.vue`): der vierzackige Stern der Marke, „Siderea“, der Umschalter **Alle / Installiert / Updates**,
-   dann rechts die Schaltfläche **Nach Updates suchen** (während der Suche „Suche läuft …“ und gesperrt) und die Einstellungen als Symbolknopf.
+   dann rechts die Schaltfläche **Nach Updates suchen** (während der Suche „Suche läuft …“ und gesperrt) und die **Einstellungen** als Knopf ohne Rahmen mit Zahnrad und Wort (das Wort steht da, damit der Knopf auch ohne Symbolkenntnis und für Screenreader zu finden ist).
 2. **Seitentitel** „Siderea Suite“ mit **einer** Zeile darunter: wie viele Werkzeuge, wie viele installiert, wie viele mit Update.
 3. **Regal** (`AppTile.vue`): ein Raster mit **drei Kacheln je Zeile** (`--shelf-columns` in `app/src/styles/tokens.css`); weniger Kacheln
    behalten ihre Breite, statt das Fenster zu füllen. Im Regal steht nur, was auf diesem System läuft: jedes System hat seinen eigenen

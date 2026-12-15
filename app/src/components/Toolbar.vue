@@ -22,8 +22,9 @@ defineEmits<{ filter: [value: Filter]; check: []; settings: [] }>();
       <Icon name="refresh" />
       {{ checking ? tr("toolbar.checking") : tr("toolbar.check") }}
     </button>
-    <button type="button" class="btn icon ghost" :aria-label="tr('toolbar.settings')" :title="tr('toolbar.settings')" @click="$emit('settings')">
+    <button type="button" class="btn ghost" @click="$emit('settings')">
       <Icon name="settings" />
+      {{ tr("toolbar.settings") }}
     </button>
   </header>
 </template>
