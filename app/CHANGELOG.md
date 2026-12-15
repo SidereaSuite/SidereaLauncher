@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+## 0.3.0 — 2026-12-15
+
 ### English
 
 - **Settings now has a gear with its name.** The symbol was hard to tell from a sun; the button now reads “Settings” next to a clearer gear.

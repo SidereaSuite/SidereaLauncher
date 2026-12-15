@@ -10,14 +10,14 @@ Bundle-ID `de.kuhlmay.siderea.launcher`.
 
 ## Status
 
-**Version 0.1.0 ist veröffentlicht** (GitHub Release `v0.1.0`, 2026-12-14): Katalog, Feed-Auswertung, Signaturprüfung, Installieren,
+**Veröffentlicht sind 0.1.0 und 0.2.0** (GitHub Releases `v0.1.0`, `v0.2.0`; 0.3.0 wird gerade freigegeben). Seit 0.1.0 gilt: Katalog, Feed-Auswertung, Signaturprüfung, Installieren,
 Aktualisieren, Öffnen und Entfernen für macOS, Windows und Linux, das Fenster „Regal“ mit Demo-Backend, die Selbstaktualisierung des
 Launchers über GitHub Releases. Die Release-Pipeline ist einmal gelaufen und hat für alle drei Systeme gebaut; das `latest.json` des
 Launchers ist öffentlich erreichbar (Einzelheiten in `docs/release.md`, „Stand“). Von Hand ausprobiert ist der Launcher nur auf **macOS**;
 Windows und Linux sind nur über Fakes im Test und über CI geprüft, ihre Installer wurden noch auf keinem Rechner gestartet.
 Angezeigt werden **Siderea Show** und **Siderea Planets** sowie, ab
-0.2.0 (in Arbeit, noch nicht veröffentlicht), **Siderea Stack** als Kachel „Demnächst“ (`"comingSoon": true`: ohne Feed und Schlüssel, nie geprüft,
-nicht zu installieren); **Siderea Search** (nur iPhone) steht seit der Version nach 0.2.0 als Kachel „Nur für iPhone“ mit Hinweis im Regal (`"comingSoon": true`, `kind` `ios`, auf jedem System; der Link zum App Store folgt). Die **Selbstaktualisierung des Launchers** ist wie bei Siderea Show angeschlossen
+0.2.0 **Siderea Stack** als Kachel „Demnächst“ (`"comingSoon": true`: ohne Feed und Schlüssel, nie geprüft,
+nicht zu installieren); **Siderea Search** (nur iPhone) steht ab 0.3.0 als Kachel „Nur für iPhone“ mit Hinweis im Regal (`"comingSoon": true`, `kind` `ios`, auf jedem System; der Link zum App Store folgt). Die **Selbstaktualisierung des Launchers** ist wie bei Siderea Show angeschlossen
 (`tauri-plugin-updater`, Schlüssel und Secrets in `docs/release.md`, „Selbstaktualisierung“); sie ist noch nie gegen ein zweites Release
 gelaufen, der erste echte Test ist das Update von 0.1.0 auf die nächste Version.
 
