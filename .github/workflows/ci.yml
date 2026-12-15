@@ -79,7 +79,7 @@ jobs:
       # cached with the Rust cache above, so only the first run compiles it.
       - name: Install cargo-about
         shell: bash
-        run: cargo install --locked cargo-about --version 0.9.3
+        run: cargo install --locked cargo-about --version 0.9.3 --features cli
 
       - name: Format
         run: cargo fmt --all --check

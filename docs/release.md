@@ -127,7 +127,7 @@ Der Hinweis auf die Lizenzen der Abhängigkeiten (GPL-3.0-or-later verlangt ihn)
 (`app/scripts/gen-licenses.ts`) liest die Rust-Crates mit `cargo about` (`about.toml`) und die npm-Pakete mit `pnpm licenses list --prod`
 samt Lizenzdatei und schreibt `app/src/generated/licenses.json`. Die Datei ist nicht eingecheckt; `beforeBuildCommand` in `tauri.conf.json`
 erzeugt sie vor `pnpm build`, CI und Release installieren dafür `cargo-about` (festgelegte Version). Der Launcher zeigt sie unter
-Einstellungen → Lizenzhinweise. Lokal braucht `pnpm tauri build` `cargo install --locked cargo-about`; `pnpm dev` und die Tests laufen auch
+Einstellungen → Lizenzhinweise. Lokal braucht `pnpm tauri build` `cargo install --locked cargo-about --features cli`; `pnpm dev` und die Tests laufen auch
 ohne die Datei. Eine neue Lizenz kommt in `deny.toml` **und** `about.toml`.
 
 ## Offen

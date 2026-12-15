@@ -3,7 +3,7 @@
 // The Rust crates come from `cargo about` (about.toml in the repository root: accepted licences and the five target platforms), the npm
 // packages from `pnpm licenses list --prod` plus the licence file in each package folder. The file is not checked in: it is made again
 // for every build (`beforeBuildCommand` in tauri.conf.json), so it always matches Cargo.lock and pnpm-lock.yaml. Needs cargo-about
-// (`cargo install --locked cargo-about`). The merging is `buildNotice` in src/logic/licenses.ts.
+// (`cargo install --locked cargo-about --features cli`). The merging is `buildNotice` in src/logic/licenses.ts.
 
 import { execFileSync } from "node:child_process";
 import { mkdirSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
