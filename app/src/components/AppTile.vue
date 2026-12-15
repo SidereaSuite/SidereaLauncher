@@ -5,7 +5,8 @@ import { versionWithDate } from "../logic/format";
 import type { ActionId, Tile } from "../logic/tile";
 import { lang, tr } from "../text";
 import type { AppInfo } from "../types";
-import Icon, { type IconName } from "./Icon.vue";
+import Icon from "./Icon.vue";
+import type { IconName } from "../logic/icons";
 import StarMark from "./StarMark.vue";
 
 const props = defineProps<{ app: AppInfo; tile: Tile; system: string }>();
