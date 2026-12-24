@@ -73,7 +73,7 @@ function fixtures(scenario: Scenario): AppInfo[] {
     { ...planets, installed: installed("1.6.0") },
     // Shown in the catalogue of the launcher but not released yet: no feed, so nothing is available.
     app("stack", "Siderea Stack", "Stack, stretch and export deep-sky images.", "Deep-Sky-Aufnahmen stapeln, strecken und exportieren.", {
-      platforms: ["macos", "windows"],
+      platforms: ["macos", "windows", "linux"],
       available: null,
       comingSoon: true,
     }),

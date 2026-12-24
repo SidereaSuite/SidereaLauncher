@@ -2,6 +2,14 @@
 
 ## Unreleased
 
+### English
+
+- **Siderea Stack is also listed on Linux.** Its tile now appears on Linux too, with the names of the released Stack 1.0.0 packages.
+
+### Deutsch
+
+- **Siderea Stack steht auch unter Linux.** Die Kachel erscheint jetzt auch unter Linux, mit den Namen der veröffentlichten Pakete von Stack 1.0.0.
+
 ## 0.3.0 — 2026-12-15
 
 ### English

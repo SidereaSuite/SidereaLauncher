@@ -74,7 +74,8 @@
       "kind": "desktop",
       "platforms": [
         "macos",
-        "windows"
+        "windows",
+        "linux"
       ],
       "bundleId": "de.kuhlmay.siderea.stack",
       "macos": {
@@ -82,9 +83,13 @@
       },
       "windows": {
         "productName": "Siderea Stack",
-        "exeName": "Siderea Stack.exe"
+        "exeName": "stack-app.exe"
       },
-      "homepage": "https://github.com/SidereaSuite",
+      "linux": {
+        "binaryName": "stack-app",
+        "debPackage": "siderea-stack"
+      },
+      "homepage": "https://github.com/SidereaSuite/SidereaStack",
       "releasesUrl": "https://github.com/SidereaSuite/SidereaStack/releases"
     },
     {

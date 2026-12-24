@@ -130,7 +130,7 @@ impl Catalog {
 
 #[cfg(test)]
 mod tests {
-    use super::{AppKind, Catalog};
+    use super::{AppKind, Catalog, Platform};
 
     #[test]
     fn the_embedded_catalogue_is_valid_and_shows_show_planets_stack_and_search() {
@@ -149,6 +149,36 @@ mod tests {
         assert!(!search.hidden && search.coming_soon);
         assert!(search.feed.is_none() && search.pubkey.is_none());
         assert_eq!(search.kind, AppKind::Ios);
+    }
+
+    #[test]
+    fn stack_names_match_its_release_bundles() {
+        // Read from the Siderea Stack 1.0.0 bundles: the NSIS installer and the `.deb` carry `stack-app`,
+        // only the portable ZIP renames the exe, and AppImage and `.deb` exist for Linux.
+        let catalog = Catalog::embedded();
+        let stack = catalog.find("stack").expect("stack is in the catalogue");
+        assert_eq!(
+            stack.platforms,
+            [Platform::Macos, Platform::Windows, Platform::Linux]
+        );
+        assert_eq!(
+            stack.macos.as_ref().map(|m| m.app_bundle.as_str()),
+            Some("Siderea Stack.app")
+        );
+        let windows = stack.windows.as_ref().expect("stack has windows names");
+        assert_eq!(
+            (windows.product_name.as_str(), windows.exe_name.as_str()),
+            ("Siderea Stack", "stack-app.exe")
+        );
+        let linux = stack.linux.as_ref().expect("stack has linux names");
+        assert_eq!(
+            (linux.binary_name.as_str(), linux.deb_package.as_str()),
+            ("stack-app", "siderea-stack")
+        );
+        assert_eq!(
+            stack.homepage,
+            "https://github.com/SidereaSuite/SidereaStack"
+        );
     }
 
     #[test]
