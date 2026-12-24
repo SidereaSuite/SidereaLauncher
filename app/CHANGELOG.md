@@ -2,13 +2,15 @@
 
 ## Unreleased
 
+## 0.4.0 — 2026-12-24
+
 ### English
 
-- **Siderea Stack is also listed on Linux.** Its tile now appears on Linux too, with the names of the released Stack 1.0.0 packages.
+- **Siderea Stack can be installed.** Siderea Stack 1.0.1 is no longer “Coming soon”: the launcher installs, updates, opens and removes it on macOS, Windows and Linux, and checks the signature of every download as for the other apps.
 
 ### Deutsch
 
-- **Siderea Stack steht auch unter Linux.** Die Kachel erscheint jetzt auch unter Linux, mit den Namen der veröffentlichten Pakete von Stack 1.0.0.
+- **Siderea Stack lässt sich installieren.** Siderea Stack 1.0.1 ist nicht mehr „Demnächst“: der Launcher installiert, aktualisiert, öffnet und entfernt es unter macOS, Windows und Linux und prüft wie bei den anderen Apps die Signatur jedes Downloads.
 
 ## 0.3.0 — 2026-12-15
 
