@@ -137,5 +137,6 @@ ohne die Datei. Eine neue Lizenz kommt in `deny.toml` **und** `about.toml`.
 - **Windows und Linux** sind nur mit Fakes getestet. Vor dem ersten Release: eine Installation, ein Update und ein Entfernen je System von
   Hand, mit `SIDEREA_LAUNCHER_SANDBOX` wo es geht. Das stille Verhalten des NSIS-Installers (`/S`, `_?=`-Deinstallation) ist nicht erprobt.
 - **Windows-Signatur** fehlt (SmartScreen).
-- Der Katalog nennt für Siderea Stack einen geratenen Windows-Exe-Namen (`Siderea Stack.exe`); Stack wird bis dahin nur als „Demnächst“ gezeigt (`"comingSoon": true`, ohne Feed und Schlüssel); mit dem ersten Stack-Release bekommt der Eintrag
-Feed und Schlüssel, und `comingSoon` fällt weg.
+- **Siderea Stack** ist seit 0.4.0 installierbar (Feed und Schlüssel aus Stack 1.0.1). Die Namen im Katalog (`stack-app.exe`,
+  `siderea-stack`, `/usr/bin/stack-app`) sind aus den Paketen von Stack 1.0.0 ausgelesen; Installieren, Aktualisieren und Entfernen von
+  Stack sind wie bei den anderen Apps nur auf macOS von Hand geprüft.

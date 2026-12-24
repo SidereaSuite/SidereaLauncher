@@ -1,7 +1,7 @@
 // The demo backend: what `api.ts` uses when the page runs outside Tauri (a plain browser on the Vite port). It serves fixture apps in
 // every state the tiles have, and simulates installing, so the interface can be looked at and screenshotted without the shell.
 // Pick a scenario with `?scenario=` in the address: `default` (Show with an update, Planets current), `fresh` (nothing installed, the
-// launcher current), `all` (every tile state, among them Siderea Stack as coming soon), `update` (the dialog of a new launcher opens by
+// launcher current), `all` (every tile state, among them a desktop app that is coming soon), `update` (the dialog of a new launcher opens by
 // itself) or `update-deb` (the same for an installation that cannot update itself). Documented in docs/ipc.md.
 
 import type { AppInfo, Backend, Progress, Settings } from "./types";
@@ -61,19 +61,19 @@ function fixtures(scenario: Scenario): AppInfo[] {
     "Planeten- und Mondvideos ausrichten, stapeln und schärfen.",
     { available: { version: "1.6.0", pubDate: "2026-12-04T12:15:17Z", notes: NOTES, installable: true } },
   );
-  if (scenario === "fresh") return [show, planets];
+  const stack = app("stack", "Siderea Stack", "Stack, stretch and export deep-sky images.", "Deep-Sky-Aufnahmen stapeln, strecken und exportieren.", {
+    available: { version: "1.0.1", pubDate: "2026-12-24T10:50:28Z", notes: NOTES, installable: true },
+  });
+  if (scenario === "fresh") return [show, planets, stack];
   if (scenario === "default" || scenario === "update" || scenario === "update-deb") {
-    return [
-      { ...show, installed: installed("1.0.0"), updateAvailable: true },
-      { ...planets, installed: installed("1.6.0") },
-    ];
+    return [{ ...show, installed: installed("1.0.0"), updateAvailable: true }, { ...planets, installed: installed("1.6.0") }];
   }
   return [
     { ...show, installed: installed("1.0.0"), updateAvailable: true },
     { ...planets, installed: installed("1.6.0") },
-    // Shown in the catalogue of the launcher but not released yet: no feed, so nothing is available.
-    app("stack", "Siderea Stack", "Stack, stretch and export deep-sky images.", "Deep-Sky-Aufnahmen stapeln, strecken und exportieren.", {
-      platforms: ["macos", "windows", "linux"],
+    stack,
+    // A desktop app that is shown but not released yet: no feed, so nothing is available.
+    app("demo-soon", "Siderea Lab", "A tile that is coming soon.", "Eine Kachel, die demnächst kommt.", {
       available: null,
       comingSoon: true,
     }),

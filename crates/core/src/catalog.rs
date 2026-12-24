@@ -140,11 +140,30 @@ mod tests {
     }
 
     #[test]
-    fn stack_and_search_are_shown_as_coming_soon() {
+    fn stack_is_installable_with_its_own_feed_and_key() {
         let catalog = Catalog::embedded();
         let stack = catalog.find("stack").expect("stack is in the catalogue");
-        assert!(!stack.hidden && stack.coming_soon);
-        assert!(stack.feed.is_none() && stack.pubkey.is_none());
+        assert!(!stack.hidden && !stack.coming_soon);
+        assert_eq!(
+            stack.feed.as_deref(),
+            Some(
+                "https://github.com/SidereaSuite/SidereaStack/releases/latest/download/latest.json"
+            )
+        );
+        // The key of tauri/src-tauri/tauri.release.conf.json in SidereaStack (key id 87871D835EAAD722).
+        let key = stack.pubkey.as_deref().expect("stack has a key");
+        let decoded =
+            base64::Engine::decode(&base64::engine::general_purpose::STANDARD, key).unwrap();
+        assert!(
+            String::from_utf8(decoded)
+                .unwrap()
+                .contains("87871D835EAAD722")
+        );
+    }
+
+    #[test]
+    fn search_is_shown_as_coming_soon() {
+        let catalog = Catalog::embedded();
         let search = catalog.find("search").expect("search is in the catalogue");
         assert!(!search.hidden && search.coming_soon);
         assert!(search.feed.is_none() && search.pubkey.is_none());
@@ -182,7 +201,7 @@ mod tests {
     }
 
     #[test]
-    fn only_stack_and_search_are_coming_soon() {
+    fn only_search_is_coming_soon() {
         let catalog = Catalog::embedded();
         let soon: Vec<&str> = catalog
             .apps
@@ -190,7 +209,7 @@ mod tests {
             .filter(|app| app.coming_soon)
             .map(|app| app.id.as_str())
             .collect();
-        assert_eq!(soon, ["stack", "search"]);
+        assert_eq!(soon, ["search"]);
     }
 
     #[test]

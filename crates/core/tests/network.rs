@@ -44,9 +44,19 @@ fn the_real_feeds_parse_and_have_a_file_for_every_system() {
 #[test]
 #[ignore = "needs the network and downloads the macOS build of Siderea Show"]
 fn the_real_macos_download_of_show_passes_the_signature_check() {
+    real_macos_download_passes_the_signature_check("show");
+}
+
+#[test]
+#[ignore = "needs the network and downloads the macOS build of Siderea Stack"]
+fn the_real_macos_download_of_stack_passes_the_signature_check() {
+    real_macos_download_passes_the_signature_check("stack");
+}
+
+fn real_macos_download_passes_the_signature_check(id: &str) {
     let http = UreqHttp::new();
     let catalog = Catalog::embedded();
-    let app = catalog.find("show").unwrap();
+    let app = catalog.find(id).unwrap();
     let feed = Feed::parse(&http.get_text(app.feed.as_deref().unwrap()).unwrap()).unwrap();
     let target = Target {
         os: Os::Macos,
@@ -55,7 +65,7 @@ fn the_real_macos_download_of_show_passes_the_signature_check() {
     let asset = feed.asset_for(&target).unwrap();
 
     let dir = tempfile::tempdir().unwrap();
-    let file = dir.path().join("show.app.tar.gz");
+    let file = dir.path().join(format!("{id}.app.tar.gz"));
     let mut last = (0, None);
     http.download(
         &asset.url,

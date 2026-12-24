@@ -1065,15 +1065,15 @@ mod tests {
         assert!(show.supported_here && !show.update_available);
     }
 
-    /// Gives Stack a feed and a key, as it will have once it is released, but keeps it marked as coming soon.
-    fn stack_with_a_feed(catalog: &mut Catalog) {
+    /// Marks Stack as coming soon again while it keeps its feed and key, to test the coming soon rule on a desktop app.
+    fn stack_marked_coming_soon(catalog: &mut Catalog) {
         let stack = catalog.apps.iter_mut().find(|a| a.id == "stack").unwrap();
-        stack.feed = Some(STACK_FEED.into());
-        stack.pubkey = Some("key".into());
+        stack.coming_soon = true;
+        assert!(stack.feed.is_some() && stack.pubkey.is_some());
     }
 
     #[test]
-    fn stack_and_search_are_listed_as_coming_soon_and_the_other_apps_are_not() {
+    fn only_search_is_listed_as_coming_soon() {
         let w = mac_world("1.1.0");
         let apps = w.engine.apps();
         let ids: Vec<&str> = apps.iter().map(|a| a.id.as_str()).collect();
@@ -1083,7 +1083,7 @@ mod tests {
             .filter(|a| a.coming_soon)
             .map(|a| a.id.as_str())
             .collect();
-        assert_eq!(soon, ["stack", "search"]);
+        assert_eq!(soon, ["search"]);
         let stack = apps.iter().find(|a| a.id == "stack").unwrap();
         assert!(stack.supported_here && stack.available.is_none() && stack.check_error.is_none());
         // An iPhone app is listed on every system, but this one cannot install or check it.
@@ -1094,8 +1094,41 @@ mod tests {
     }
 
     #[test]
+    fn stack_is_checked_against_its_own_feed_and_installed_on_a_mac() {
+        let work = tempfile::tempdir().unwrap();
+        let archive = macos::tests::pack(
+            work.path(),
+            "Siderea Stack.app",
+            "de.kuhlmay.siderea.stack",
+            "1.0.1",
+        );
+        let w = world(Os::Macos, "1.0.1", &fs::read(archive).unwrap(), None);
+        w.http
+            .texts
+            .lock()
+            .unwrap()
+            .insert(STACK_FEED.into(), feed_json("1.0.1", &w.signature));
+        let apps = w.engine.check_updates();
+        let stack = apps.iter().find(|a| a.id == "stack").unwrap();
+        assert!(stack.check_error.is_none(), "{:?}", stack.check_error);
+        assert_eq!(
+            stack.available.as_ref().map(|a| a.version.as_str()),
+            Some("1.0.1")
+        );
+        let dto = install_collecting(&w, "stack").0.unwrap();
+        assert_eq!(
+            dto.installed.as_ref().map(|i| i.version.as_str()),
+            Some("1.0.1")
+        );
+        assert!(
+            w.path("Applications/Siderea Stack.app/Contents/Info.plist")
+                .exists()
+        );
+    }
+
+    #[test]
     fn an_app_coming_soon_is_never_checked_even_when_it_has_a_feed() {
-        let w = world_with(Os::Macos, "1.1.0", b"x", None, stack_with_a_feed);
+        let w = world_with(Os::Macos, "1.1.0", b"x", None, stack_marked_coming_soon);
         let apps = w.engine.check_updates();
         let stack = apps.iter().find(|a| a.id == "stack").unwrap();
         // No request went out (the fake serves nothing for the feed of Stack, so a request would have left a network error).
@@ -1108,7 +1141,7 @@ mod tests {
 
     #[test]
     fn an_app_coming_soon_is_never_installed_even_when_it_has_a_feed() {
-        let w = world_with(Os::Macos, "1.1.0", b"x", None, stack_with_a_feed);
+        let w = world_with(Os::Macos, "1.1.0", b"x", None, stack_marked_coming_soon);
         assert_eq!(
             install_collecting(&w, "stack").0.unwrap_err().code(),
             ErrorCode::Unsupported
@@ -1118,7 +1151,7 @@ mod tests {
 
     #[test]
     fn an_app_coming_soon_that_happens_to_be_installed_is_still_detected() {
-        let w = mac_world("1.1.0");
+        let w = world_with(Os::Macos, "1.1.0", b"x", None, stack_marked_coming_soon);
         macos::tests::write_bundle(
             &w.path("Applications"),
             "Siderea Stack.app",
@@ -1140,11 +1173,6 @@ mod tests {
         assert_eq!(
             install_collecting(&w, "nope").0.unwrap_err().code(),
             ErrorCode::UnknownApp
-        );
-        // Stack is shown as coming soon; it has no feed, so it cannot be installed from here.
-        assert_eq!(
-            install_collecting(&w, "stack").0.unwrap_err().code(),
-            ErrorCode::Unsupported
         );
         // Search is an iPhone app.
         assert_eq!(

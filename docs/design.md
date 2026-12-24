@@ -49,7 +49,7 @@ Nur **eine** primäre Schaltfläche je Kachel (das Update). Installieren ist ein
 Eine App, die **demnächst** kommt, wird gezeigt, ist aber nicht zu installieren (sie hat noch keinen Feed): ihr Name ist gedämpft, es gibt
 weder Installieren noch „Was ist neu“, und die Zeilen **Installiert** und **Verfügbar** fehlen; ist sie dennoch auf dem Rechner, steht nur die
 Zeile **Installiert** da und **Öffnen** ist möglich. Sie zählt in „Alle“ und in der Zahl der Werkzeuge, in „Installiert“ nur, wenn sie
-installiert ist, und nie als Update. Wie jede App erscheint sie nur auf Systemen, für die sie gebaut ist (Stack: macOS und Windows).
+installiert ist, und nie als Update. Wie jede App erscheint sie nur auf Systemen, für die sie gebaut ist (eine iPhone-App wie Siderea Search steht dagegen auf jedem System, als „Nur für iPhone“).
 
 ## Verhalten
 

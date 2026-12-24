@@ -22,10 +22,10 @@ Alle Namen sind camelCase auf der JavaScript-Seite (`invoke("install_app", { id 
 Zu jeder App höchstens eine Aktion gleichzeitig; eine zweite antwortet mit `busy`.
 
 **`AppInfo.comingSoon`** (`catalog.json`: `"comingSoon": true`): die App wird gezeigt, ist aber noch nicht zu installieren, weil sie noch keinen Feed
-und keinen Schlüssel hat (Siderea Stack, seit 0.2.0). Sie wird nie gegen einen Feed geprüft (kein Netz, kein `checkError`, `available` bleibt `null`,
+und keinen Schlüssel hat (Siderea Stack von 0.2.0 bis 0.3.0; seit 0.4.0 ist Stack installierbar). Sie wird nie gegen einen Feed geprüft (kein Netz, kein `checkError`, `available` bleibt `null`,
 `updateAvailable` bleibt `false`) und `install_app` lehnt sie ab; was installiert ist, wird wie bei jeder App erkannt, damit sie sich öffnen lässt.
-Ein Eintrag, der gezeigt wird (nicht `hidden`), braucht Feed und Schlüssel, außer er ist `comingSoon`. Ein Launcher 0.1.0 kennt Stack nicht, weil
-der Katalog in die App einkompiliert ist und nie zur Laufzeit geladen wird.
+Ein Eintrag, der gezeigt wird (nicht `hidden`), braucht Feed und Schlüssel, außer er ist `comingSoon`. Ein Launcher 0.1.0 kennt Stack nicht und
+einer vor 0.4.0 bietet es nicht an, weil der Katalog in die App einkompiliert ist und nie zur Laufzeit geladen wird.
 
 Eine iPhone-App (`"kind": "ios"`, Siderea Search) ist ebenfalls `comingSoon`, bis es sie im App Store gibt. `supportedHere` ist auf jedem System `false`; das Fenster
 listet sie trotzdem auf jedem System (`appsForThisSystem`), mit der Kachel „Nur für iPhone“ und einem Hinweis, dass der Link zum App Store folgt. Der
@@ -62,8 +62,8 @@ fotografieren, ohne die Shell. `cd app && pnpm dev`, dann `http://localhost:1440
 | Parameter | Werte | Wirkung |
 |---|---|---|
 | `scenario` | `default` | Show mit Update, Planets aktuell |
-| | `fresh` | beide nicht installiert |
-| | `all` | sieben Kacheln, jeder Zustand: Update, aktuell, **Siderea Stack als „Demnächst“**, nicht installiert, **installiert gerade** (bleibt bei 40 %, bis man abbricht), Fehler (Prüfung fehlgeschlagen), nur iPhone |
+| | `fresh` | Show, Planets und Stack 1.0.1, alle nicht installiert |
+| | `all` | acht Kacheln, jeder Zustand: Update, aktuell, Stack nicht installiert, **eine Demo-App als „Demnächst“**, nicht installiert, **installiert gerade** (bleibt bei 40 %, bis man abbricht), Fehler (Prüfung fehlgeschlagen), nur iPhone |
 | | `update` | wie `default`, dazu öffnet sich nach etwa zwei Sekunden der Dialog „Siderea Launcher 0.2.0 ist verfügbar“; „Installieren und neu starten“ läuft mit Fortschritt ab, der „Neustart“ lädt die Seite neu und der Launcher ist danach aktuell |
 | | `update-deb` | wie `update`, aber die Installation kann sich nicht selbst aktualisieren (Hinweis und Link zur Release-Seite, der Knopf ist gesperrt) |
 | `lang` | `en`, `de` | überschreibt die Systemsprache (nur im Demo-Backend) |
